@@ -109,18 +109,36 @@ finding design inconsistencies, not only checking happy-path HTML strings.
 
 ## Review chain
 
-StanStock uses six reusable roles:
+StanStock changes pass through six reusable **development and review AI
+agents**. They read and edit source code and evidence during development; none
+of them runs inside the deployed application, forecasts, requests provider
+data, or acts as a scheduler. Each row below states what the role reads, what
+it delivers, its hard boundary, and when it is required.
 
-| Agent | Responsibility |
-|---|---|
-| Architect | Bounds the change, data/schema impact, provider/as-of constraints, and dependency order |
-| Simplifier | Removes unnecessary scope; material work receives three sealed independent passes plus synthesis |
-| Developer | Implements the approved bounded slice; has no git or deploy authority |
-| Research integrity | Reviews provenance, point-in-time behavior, empirical panels, SEC semantics, formulas, outcomes, and simulations |
-| Critic-tester | Adversarially reviews the diff and runs security, UX, contracts, and operations checks |
-| Final validator | Verifies accumulated release evidence at milestone/release boundaries |
+| Role | Reads as input | Delivers | Boundary | When required |
+|---|---|---|---|---|
+| Architect | Accepted request and the repository | A bounded, dependency-ordered implementation contract at an exact revision | Read-only; no edits, no git | Material changes only |
+| Simplifier | The architect contract and repository | Three sealed independent passes plus one matching-revision synthesis that removes unnecessary scope | Read-only | Material changes only |
+| Developer | The handed-off slice (contract or short check) | Local edits to `src/`, `templates/`, `static/`, `tests/` plus focused test runs | Edits code but has no git or deploy authority; cannot approve its own work | Every change |
+| Research integrity | The exact diff and its evidence | Findings on provenance, as-of/look-ahead, methodology, SEC semantics, outcomes, and simulations | Read-only | Provider, as-of, methodology, outcome, or simulation work |
+| Critic-tester | The exact diff and checklists | Adversarial diff review plus executed security, UX, contracts, and operations checks | Read-only | Every change |
+| Final validator | Accumulated chain evidence | A milestone/release acceptance decision | Read-only | Milestone or release boundaries |
 
-The chain is proportional:
+Routing is proportional to the change, in plain terms:
+
+- **Ordinary** (templates, view logic, non-data fixes, docs): developer, then
+  critic-tester.
+- **Data or quantitative** (a model/migration, provider integration, scoring/
+  risk/scenario logic, outcome/backtest/simulation logic, or as-of handling):
+  developer, then research integrity, then critic-tester.
+- **Material** (new or changed architecture, schema, security boundary, or
+  scoring/simulation methodology): architect, then the three-pass simplifier
+  and synthesis, then developer, research integrity, critic-tester, and final
+  validator.
+
+There is no seventh role or separate planning framework;
+`docs/change-planning.md` defines only how proportionally each existing gate
+applies.
 
 ```text
 ordinary:   developer -> critic-tester
@@ -130,8 +148,20 @@ material:   architect -> 3-pass simplifier + synthesis
             -> critic-tester -> final-validator
 ```
 
-No agent approves its own work. Only the orchestrator/human release owner may
-stage, commit, push, open or merge a PR, dispatch a workflow, or deploy.
+### Orchestrator and human authority
+
+The **orchestrator** (a human, or an explicit orchestrator role the human has
+designated) conducts the chain. It coordinates handoffs, pins every handoff and
+approval to an exact revision, returns each finding to the agent that owns the
+affected gate, unblocks stalled or waiting work, and keeps a clean committed
+runtime available for scheduled refreshes. It is the **sole git and release
+authority**: only the orchestrator may stage, commit, push, open or merge a
+pull request, dispatch a workflow, or deploy, and only when the human has
+granted it that ownership for the task.
+
+No agent approves its own work, and no agent status is by itself a merge or
+deploy approval. Final authority rests with the human owner, who decides
+whether the accumulated evidence is sufficient to release.
 
 ## Pull requests as release records
 

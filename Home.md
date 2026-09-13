@@ -18,6 +18,25 @@ filings.xbrl.org are bounded adapter/probe capabilities at this release, not
 scheduled ingestion workflows; persisted FX evidence remains point-in-time
 controlled.
 
+## Who builds StanStock versus what runs
+
+StanStock is developed and reviewed with the help of AI **development and
+review agents** (architect, simplifier, developer, research integrity,
+critic-tester, and final validator). These agents read and edit *source code*
+during development; they are described in
+[Testing and Review](Testing-and-Review).
+
+Nothing in the running application is an AI agent. The **runtime** is
+deterministic Django code. It does not forecast with a model, decide on its
+own to call a provider, trade, or act as an autonomous investor. Authenticated
+browsing never triggers a provider request or a new analysis. Live provider
+access happens only through enabled, deterministic management-command
+workflows the owner runs explicitly (for example `source_spike`, `daily`, and
+the SEC ingestion commands), including the optional local schedule that wraps
+the refresh. See the
+[data flow](Architecture-and-Point-in-Time-Integrity#data-flow-at-a-glance)
+for the exact path.
+
 ## Released capabilities
 
 | Area | Current behavior |
