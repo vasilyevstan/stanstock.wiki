@@ -1,24 +1,23 @@
 # Getting Started and Using StanStock
 
-StanStock is designed for one private owner and defaults to synthetic data. It
-does not require a live provider or cloud service for its normal demo flow.
+> Product/release state: [Home](Home#release-status).
 
-## Local startup
+StanStock is designed for one private owner and defaults to synthetic data. It
+does not need a live provider or cloud service for the demo flow.
+
+## Safe local start
 
 ### Docker Compose
-
-Requirements: Docker with Compose.
 
 ```bash
 docker compose up --build
 ```
 
-The development stack starts PostgreSQL and Django, applies migrations,
-collects static files, creates the data directory, and runs the idempotent
-synthetic refresh when demo mode is enabled.
+Compose starts PostgreSQL and Django, applies migrations, collects static
+files, creates the asset directory, and refreshes deterministic
+`synthetic_demo` evidence.
 
-Set a local owner password rather than reusing a public example outside
-development:
+Configure a private local owner password rather than copying a public example:
 
 ```bash
 printf 'Owner password: '
@@ -30,8 +29,7 @@ docker compose up --build
 unset STANSTOCK_OWNER_PASSWORD
 ```
 
-Open `http://localhost:8000` and sign in with the local owner credentials you
-set.
+Open <http://localhost:8000> and sign in.
 
 ### Direct Python
 
@@ -51,130 +49,117 @@ uv run python manage.py refresh_demo
 uv run python manage.py runserver
 ```
 
-The hidden `read` keeps the actual owner password out of shell history.
-Direct development uses SQLite unless `DATABASE_URL` is set. Compose uses
-PostgreSQL and durable volumes for the database, assets, and backups.
+The hidden read keeps the password out of shell history. Direct development
+uses SQLite unless `DATABASE_URL` is set.
 
-## Main pages
+## Main product pages
 
 All data-bearing pages require authentication. `/healthz` exposes only coarse
 readiness.
 
 | Page | Purpose |
 |---|---|
-| `/opportunities` | Completed analyses grouped/filterable by neutral current USD price bands |
-| `/stocks/<listing-id>` | Selected analysis, method-specific scenarios, evidence, risk, and provenance |
-| `/etfs/<listing-id>` | SPY price return, volatility, drawdown, role, and provenance without a stock recommendation |
-| `/market` | Listings and persisted market state scoped to the selected serving analysis run |
-| `/predictions` | Append-only decision/advisory prediction ledger |
-| `/performance` | Decision results and separately gated advisory error/direction/inclusion results |
-| `/my-list` | Private owner-scoped symbol preferences |
-| `/portfolios` | Holdings, deposits, purchases, allocation previews, performance boundaries, and valuations |
-| `/simulations` | Historical backtests and portfolio comparisons |
-| `/status` | Database, asset store, providers, jobs, predictions, and outcomes |
-| `/methodology` | Concise authenticated in-app explanation of methods and limitations |
+| `/opportunities` | Primary current product list: suggestion, risk blockers, four projection horizons, and neutral price-band filters |
+| `/stocks/<listing-id>` | One listing's two methods, disagreement, evidence, source, timing, history, and archived versions |
+| `/my-list` | Owner-saved candidate requests and admission status |
+| `/performance` | Observed decision outcomes and advisory error diagnostics, separated from retrospective evidence |
+| `/predictions` | Append-only decision/advisory history |
+| `/status` | Operational provider, job, asset, analysis, prediction, and outcome status |
+| `/portfolios` | Local research holdings, deposits, purchases, planning, and valuation |
+| `/simulations` | Deterministic historical accounting/backtests |
+| `/methodology` | Concise in-app explanation and limitations |
 
-## Reading a stock analysis
+Historical score-led records remain reachable as archives. They retain their
+old definitions and are not relabelled as the new product.
 
-The page uses one latest completed `StockAnalysis`; all method identity,
-scenarios, and provenance come from that selected record rather than filling
-different horizons from different runs.
+## Reading one result
 
-- Exact `us-price-baseline-v1`, `us-price-baseline-v2`, and
-  `us-price-baseline-v3` results use three lanes: short decision, medium
-  advisory, and long advisory.
-- Exact `default-v1` results use one legacy medium-weighted, multi-horizon
-  decision group. Its old medium and long scenarios remain decision evidence.
-- An unknown configuration receives no unreviewed methodology framing.
-- The page shows universe-membership grade separately from issuance status.
-  Observed membership alone does not establish an on-time call.
-- Medium cards show their own stored training grade, confidence/status, and
-  current-universe survivorship limitation.
-- Long V4 cards show unavailable confidence/probability as words rather than
-  a misleading numeric zero.
+The product writes exactly five predictions per completed listing analysis:
 
-Disagreement is expected and remains visible. A short BUY can coexist with a
-withheld or adverse longer-horizon advisory range; StanStock does not convert
-that into a combined recommendation.
+1. a six-month **decision** from relative momentum; and
+2. four **advisory** FHS projections at 6m, 12m, 3y, and 5y.
 
-## Monitoring without changing research
+The separate six-month rows have different methods and evidence roles. They
+must not be merged.
 
-**My list** is a private preference list. It accepts an existing active US
-common-stock/ADR listing or a symbol found in the latest checksummed local
-NASDAQ/NYSE catalogs. Adding a symbol:
+### Suggestion
 
-- does not call a provider;
-- does not change universe membership;
-- does not run an analysis;
-- does not create a portfolio holding; and
-- does not make unavailable price or analysis data look available.
+- A negative stock-and-SPY-relative direction produces AVOID.
+- A mixed direction produces HOLD.
+- A positive direction can produce BUY only after source, volatility,
+  drawdown, compatible-liquidity, and $10 price gates pass.
+- Missing evidence is unavailable, not zero or an invented HOLD.
 
-The opportunities page uses four neutral current-price bands:
+A recommendation is research policy output, not a brokerage instruction.
 
-- Under $10 - speculative watchlist;
-- $10 to under $50;
-- $50 to under $300;
-- $300 and above.
+### Projection
 
-Price bands are filtering and execution context, not alpha or valuation
-evidence. Under-$10 names cannot receive new allocation and are excluded from
-new sample portfolios. Existing holdings and immutable historical evidence
-remain visible.
+Lower, Median, and Upper mean p20, p50, and p80 of the fixed-parameter FHS
+simulation. The central range is 60% model mass, not real-world coverage or
+confidence. Probability of gain is not estimated.
 
-SPY is a separate investable ETF identity, not a stock-universe member. It can
-be held and valued in supported USD portfolio flows and has its own ETF detail
-page, but it cannot enter My List, stock scoring, fundamentals, predictions,
-opportunity ranking, or sample-stock construction. Its displayed returns are
-split-adjusted price returns with dividends excluded.
+Historical drift and zero-drift sensitivity use the same shocks. The
+difference shows assumption sensitivity, not two votes.
 
-## Portfolios and monthly contributions
+### Evidence labels
 
-Tracked portfolios are local research-accounting records, not brokerage
-accounts.
+Always inspect:
 
-- Deposits and confirmed planner purchases are append-only.
-- A preview has no side effect.
-- Confirmation records a local purchase at an eligible persisted close; it
-  sends no brokerage order and makes no provider request.
-- The default monthly preference is $600 and is editable.
-- `monthly-allocation-v1` targets 70% of total NAV in SPY and at most 30% in
-  one currently qualified short-horizon stock, never sells, and carries
-  residual cash.
-- Fractional mode rounds down to eight decimal places; whole-share mode rounds
-  down to whole shares.
-- Under-$10 names remain at 0% new allocation.
+- method/configuration;
+- target date and immutable target close;
+- source and exact asset verification;
+- `data_cutoff` versus actual generation/retrieval time;
+- research versus observed grade;
+- per-version `issued_on_time`;
+- return basis; and
+- explicit blockers/unavailability.
 
-For NAV `N`, cash `C`, SPY value `S`, and other invested value `A`:
+A retrospective reconstruction, even with exact math, is not an observed
+historical forecast.
 
-```text
-SPY budget       = min(C, max(0, 0.70 * N - S))
-satellite budget = min(remaining cash, max(0, 0.30 * N - A))
-```
+## My List and admission
 
-Contribution-adjusted performance is a simple since-boundary return, not a
-time-weighted or money-weighted return. Manual quantity changes create a new
-immutable boundary so they are not misreported as gains or losses.
+My List records a private candidate request. Adding a known/catalog symbol:
 
-## Simulations
+- does not call a provider on the page request;
+- does not immediately change product membership;
+- does not run analysis;
+- does not create a holding; and
+- does not make unavailable evidence available.
 
-Simulations use one accounting engine. They persist their exact price, signal,
-benchmark, result, and, when conversion occurs, FX frames as checksummed
-assets.
+A daily intake can add at most 20 qualified saved candidates to the unchanged
+100-name core. Permanent listing identity deduplicates names. SPY is a
+separate benchmark.
 
-- Live ECB synchronization is not a released workflow; converted runs consume
-  eligible FX vintages that have already been persisted.
-- Multi-currency runs require one explicit base currency.
-- FX is resolved separately for every valued date from point-in-time vintages.
-- Missing, stale, or ambiguous rates fail the run rather than partially
-  converting it.
-- Converted runs execute on closing prices because the FX evidence has only
-  end-of-day availability.
-- Selected buy-and-hold listings must all have a price on one common inception
-  date; allocation is never silently redistributed.
+Admission states remain visible. Existing qualified registered history is
+reused before acquisition; missing or short history stays pending/insufficient
+rather than shrinking the recorded candidate denominator.
 
-## Safe interpretation
+## Under $10
 
-StanStock presents research evidence, not investment advice. Before acting on
-any result, inspect its exact method/configuration, decision date, data cutoff,
-generation time, evidence grade, issuance status, source provider, return
-basis, and insufficiency messages.
+A qualified Under-$10 listing can receive the suggestion and all four
+projections. It always remains a speculative watch with **0% new allocation**:
+no BUY promotion, opportunity highlight, or new basket entry.
+
+Nominal price is not cheapness or alpha. Price-only research does not prove
+solvency, dilution safety, corporate-action status, or investment suitability.
+
+## Portfolios and simulations
+
+Portfolios are local research-accounting records, not brokerage accounts.
+Previews have no side effects; confirmation records local purchases from
+eligible persisted closes and sends no order.
+
+Simulations persist complete inputs/results. Multi-currency work requires one
+base currency and dated point-in-time FX; missing, stale, or ambiguous rates
+fail rather than partially convert. A selected basket needs a usable common
+inception date for every listing.
+
+## Enabling real data
+
+Do not enable live data merely to make the UI look current. First read
+[Providers and Operations](Providers-and-Operations). A live path requires
+current rights, non-demo credentials, owner/display authorization, bounded
+candidate scope, quota, verified catalog identity, exact revision/deadline
+gates where applicable, backup readiness, and successful operational
+acceptance.

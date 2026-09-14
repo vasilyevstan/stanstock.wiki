@@ -1,10 +1,13 @@
 # Testing and Review
 
-StanStock treats tests and review evidence as part of the product contract.
-Tests and CI use synthetic fixtures only; they never use a live provider,
-provider credential, or private portfolio data.
+> Product/release state: [Home](Home#release-status). This draft does not
+> claim integrated CI, private acceptance, a real study, or release approval.
 
-## Local quality gate
+StanStock treats tests and review evidence as product evidence. Tests use
+synthetic fixtures only—never live providers, real credentials, or private
+portfolio/source data.
+
+## Repository quality gate
 
 ```bash
 uv run ruff check .
@@ -15,174 +18,174 @@ uv run python manage.py makemigrations --check --dry-run
 uv run python manage.py check --settings=stanstock.settings.test
 ```
 
-Production-settings validation uses placeholder non-secret values and does
-not prove that a database is reachable.
+Production-settings and PostgreSQL integrity/concurrency checks run
+separately with non-secret test values. Validation binds to the exact final
+revision. A copied test count from an earlier release proves nothing about the
+redesign.
 
-For the exact release, local validation recorded in
-[#49](https://github.com/vasilyevstan/stanstock/pull/49) passed **3,594 tests**
-with **31 expected skips**, including the available Chromium checks. The
-[post-merge main CI run](https://github.com/vasilyevstan/stanstock/actions/runs/34741494553)
-passed:
+Documentation drafts need no application build, but they still need an
+independent multi-model clarity/privacy review before publication.
 
-- Python quality: lint, formatting, typing, migrations, Django checks, and
-  **3,580 passed / 45 skipped** tests;
-- PostgreSQL integrity/concurrency regressions: **371 passed / 8 skipped**;
-  and
-- the production container build.
+## Product tests
 
-The 14-test skip difference is the Chromium-dependent browser matrix, which
-ran locally and skipped in hosted CI where that browser executable was not
-installed. Counts will change as the application evolves; the exact workflow
-result, not a copied count alone, is the release authority.
+### Mathematics and output
 
-## What is tested
+- exactly 757 common stock/SPY closes and target-date closure;
+- 12–1 momentum endpoints and mixed/equality behavior;
+- FHS variance indexing, 252-return burn-in, 504 residuals, centering/scaling,
+  and innovation-only future recursion;
+- fixed 8,192-path PCG64 path-major output and linear p20/p50/p80;
+- cumulative price returns and independent half-even rounding;
+- invalid horizon triplets withheld together;
+- exact one analysis plus five prediction rows;
+- one 6m decision and four 6m/12m/3y/5y advisories kept separate;
+- null score/confidence/probability fields; and
+- frozen old-method base/head differential reproduction.
 
-### Data arrival and provider boundaries
+### Risk and source provenance
 
-- provider parsing and explicit failure states from synthetic payloads;
-- activation/disable gates, entitlement and single-user enforcement;
-- credentials in headers/private sources rather than URLs or logs;
-- quota accounting and request pacing;
-- exclusive provider end-date handling with inclusive local clipping;
-- target-date idempotency and credential-free retry recovery;
-- SPY fetched once for benchmark plus ETF identity; and
-- no provider request from watchlist, planner, portfolio confirmation, tests,
-  or ordinary authenticated GETs.
+- source/catalog/security/date/currency failures close safely;
+- split-equivalent price/volume transforms preserve compatible signals;
+- a fixed-volume split counterexample blocks the liquidity gate;
+- documented Twelve Data prices do not imply compatible volume;
+- missing liquidity blocks BUY without blocking raw direction/projections;
+- Under-$10 stays 0% allocation/no promotion;
+- no SEC dependency for active price research; and
+- no missing value becomes zero.
 
-### Point-in-time and immutability
+### Intake and recovery
 
-- no future price row or fact can enter an earlier cutoff;
-- generation time, cutoff, retrieval time, availability, and issuance remain
-  distinct;
-- SEC amendments, same-accession corrections, reversions, and filing-source
-  evidence select the right vintage;
-- SQLite and PostgreSQL reject update/delete of immutable rows;
-- migration table rebuilds reinstall custom triggers; and
-- complete input hashes change when any meaningful frame/calendar/source
-  content changes.
+- captured owner/saved/authorization intent precedes provider work;
+- unchanged 100 core plus at most 20 saved permanent identities;
+- SPY is one separate benchmark;
+- adequate registered history is reused before key/quota;
+- inadequate history never shadows qualified full history;
+- explicit pending/rejected/failed/insufficient states;
+- same-key retry preserves intake membership;
+- completed-target and recorded-parent recovery precedes provider checks;
+- conflicting completed work fails; and
+- no partial cohort is served.
 
-### Forecast methods
+### Reader and UI
 
-- fixed factor maps, missingness, risk, recommendations, and explanations;
-- split-equivalent price/volume invariance and dollar-liquidity
-  counterexamples;
-- short common-window risk and source-selection rollback;
-- medium fixed-epoch non-overlapping cohorts, no-look-ahead labels, equal
-  cohort weight, shrinkage, support gates, and prequential evidence;
-- long metric-family selection, period continuity, FCF fallback refusal,
-  peer locking, formula ordering, and missing-input withholding;
-- frozen base/head differential tests for released methods; and
-- decision/advisory policy isolation.
+The native end-to-end contract must persist genuine synthetic evidence, call
+the production writer, pass the shared fail-closed reader, and render the
+authenticated product pages.
 
-### Outcomes, portfolios, and simulation
+Adversarial cases include:
 
-- observed-session maturity and corporate-event handling;
-- earliest reportable observation counted once;
-- advisory error/inclusion/direction separate from recommendation success;
-- point-in-time FX, bounded carry, exact attribution, and common inception;
-- immutable deposits, purchases, and performance boundaries;
-- stale-preview and concurrent-spend rejection; and
-- Under-$10 and ETF isolation.
+- wrong owner/provider/catalog identity;
+- missing/changed physical bytes;
+- future rows/sources;
+- extra, missing, wrong-role, wrong-method, or wrong-horizon prediction;
+- forged self-consistent calculation JSON without independent evidence;
+- stale target or inaccessible display authorization;
+- zero provider fetch or Monte Carlo execution on ordinary authenticated GET;
+- explicit unavailable/reason text;
+- keyboard/responsive tables; and
+- clearly distinct synthetic, research, observed, retrospective, and archived
+  labels.
 
-### End-to-end UI and adversarial behavior
+`/status` remains operational and does not duplicate forecast cards.
 
-Authenticated end-to-end Django contracts persist real application objects,
-issue authenticated HTTP requests through the released views and readers,
-and render the same templates used by the local site. They cover:
+### Schedule and observed issuance
 
-- exact legacy/current method identity and same-selected-run provenance;
-- research versus observed/on-time labels;
-- missing/corrupt nested evidence and numeric Boolean aliases;
-- oversized counters and non-finite values failing closed;
-- HTML escaping and stored-script safety;
-- unique headings and ARIA references;
-- responsive watchlist/opportunity/portfolio flows; and
-- data retrieval/status/asset verification paths.
+- 03:30 Europe/Tallinn Tuesday-Saturday;
+- regular/early XNYS closes, both DST regimes, holidays, and sleep/wake;
+- schedule/web profile and configuration alignment;
+- reserved scheduled issuance identity;
+- exact clean 40-hex revision;
+- cutoff-safe proof and next-session-open deadline;
+- unsafe observed requests raise;
+- same-target reissues prove their own deadlines;
+- child and parent recovery; and
+- completed work recovers without credentials or fetch.
 
-When Chromium is installed, focused Playwright adversarial rendering checks
-load the HTML returned by those authenticated Django requests. They prove that
-complete forecast and Under-$10 audit text remains visible without horizontal
-overflow at 320, 375, 768, and 1280 pixel viewports, and that stored script
-text does not execute. They complement, rather than masquerade as, a separate
-browser-driven login/network test. The contracts are deliberately capable of
-finding design inconsistencies, not only checking happy-path HTML strings.
+Manual daily and generic analyze remain research-only.
 
-## Review chain
+### Retrospective
 
-StanStock changes pass through six reusable **development and review AI
-agents**. They read and edit source code and evidence during development; none
-of them runs inside the deployed application, forecasts, requests provider
-data, or acts as a scheduler. Each row below states what the role reads, what
-it delivers, its hard boundary, and when it is required.
+- fixed 2019-09-03 epoch and 756 prior returns;
+- horizon-spaced anchors;
+- development, 2024 validation, and 2025+ holdout boundaries;
+- complete holdout outcomes only through 2026-09-11;
+- partition-crossing purge and no holdout tuning;
+- FHS plus two Gaussian baselines on identical paired support;
+- equal target-cohort means;
+- realized-return MAE, pinball, width, inclusion, and interval score;
+- empty/worse/unavailable partitions retained;
+- 16,384 paths labelled only as numerical diagnostics;
+- read-only CLI and exclusive mode-0600 output outside the data directory;
+- registration calculates all selected members and rejects caller metrics;
+- replay/source/report/registration provenance remains separate; and
+- synthetic results never become market skill.
 
-| Role | Reads as input | Delivers | Boundary | When required |
-|---|---|---|---|---|
-| Architect | Accepted request and the repository | A bounded, dependency-ordered implementation contract at an exact revision | Read-only; no edits, no git | Material changes only |
-| Simplifier | The architect contract and repository | Three sealed independent passes plus one matching-revision synthesis that removes unnecessary scope | Read-only | Material changes only |
-| Developer | The handed-off slice (contract or short check) | Local edits to `src/`, `templates/`, `static/`, `tests/` plus focused test runs | Edits code but has no git or deploy authority; cannot approve its own work | Every change |
-| Research integrity | The exact diff and its evidence | Findings on provenance, as-of/look-ahead, methodology, SEC semantics, outcomes, and simulations | Read-only | Provider, as-of, methodology, outcome, or simulation work |
-| Critic-tester | The exact diff and checklists | Adversarial diff review plus executed security, UX, contracts, and operations checks | Read-only | Every change |
-| Final validator | Accumulated chain evidence | A milestone/release acceptance decision | Read-only | Milestone or release boundaries |
+## Six reusable agents
 
-Routing is proportional to the change, in plain terms:
+The roles change and review source code. They never run inside the product,
+fetch market data at runtime, schedule jobs, make forecasts autonomously, or
+trade.
 
-- **Ordinary** (templates, view logic, non-data fixes, docs): developer, then
-  critic-tester.
-- **Data or quantitative** (a model/migration, provider integration, scoring/
-  risk/scenario logic, outcome/backtest/simulation logic, or as-of handling):
-  developer, then research integrity, then critic-tester.
-- **Material** (new or changed architecture, schema, security boundary, or
-  scoring/simulation methodology): architect, then the three-pass simplifier
-  and synthesis, then developer, research integrity, critic-tester, and final
-  validator.
+| Role | Delivers | Hard boundary |
+|---|---|---|
+| Architect | Dependency-ordered contract at an exact revision | Read-only; material changes |
+| Simplifier | Three sealed independent passes plus same-revision synthesis | Read-only; removes scope without weakening accepted behavior |
+| Developer | Bounded implementation and focused tests | No git/deploy; cannot approve own work |
+| Research integrity | Provider, provenance, as-of, methodology, outcomes, simulation findings | Read-only; required for data/quant work |
+| Critic-tester | Adversarial security, UX, contracts, operations review and executed tests | Read-only; required for every change |
+| Final validator | Milestone/release acceptance from complete evidence | Read-only; cannot fill missing gates or override open findings from earlier gates |
 
-There is no seventh role or separate planning framework;
-`docs/change-planning.md` defines only how proportionally each existing gate
-applies.
+Tiered sequence:
 
 ```text
-ordinary:   developer -> critic-tester
-data/quant: developer -> research-integrity -> critic-tester
-material:   architect -> 3-pass simplifier + synthesis
-            -> developer -> research-integrity
-            -> critic-tester -> final-validator
+ordinary:
+  developer -> critic-tester
+
+data / quantitative:
+  developer -> research-integrity -> critic-tester
+
+material architecture/schema/security/methodology:
+  architect
+    -> three sealed simplifier passes + synthesis
+    -> developer
+    -> research-integrity
+    -> critic-tester
+    -> final-validator
 ```
 
-### Orchestrator and human authority
+There is no self-approval. A completed architect, simplifier, or developer
+turn is not release acceptance.
 
-The **orchestrator** (a human, or an explicit orchestrator role the human has
-designated) conducts the chain. It coordinates handoffs, pins every handoff and
-approval to an exact revision, returns each finding to the agent that owns the
-affected gate, unblocks stalled or waiting work, and keeps a clean committed
-runtime available for scheduled refreshes. It is the **sole git and release
-authority**: only the orchestrator may stage, commit, push, open or merge a
-pull request, dispatch a workflow, or deploy, and only when the human has
-granted it that ownership for the task.
+## The conductor/orchestrator
 
-No agent approves its own work, and no agent status is by itself a merge or
-deploy approval. Final authority rests with the human owner, who decides
-whether the accumulated evidence is sufficient to release.
+The conductor pins handoffs to exact base/head revisions, reads every result,
+returns findings to the role that owns the affected gate, and keeps the chain
+moving. It treats the following as actionable stalls:
 
-## Pull requests as release records
+- completed/idle agent output not yet read;
+- no continuing tool progress;
+- the same unresolved finding recurring;
+- a stale worktree fingerprint;
+- pending CI/deployment evidence;
+- a dirty runtime approaching its scheduled refresh; or
+- an unavailable owner role.
 
-Every PR must use a specific title and document:
+The conductor resumes the owner, supplies the missing evidence, falls back to
+direct work, or replaces the owner only when unavailable/failed. It does not
+silently wait or carry an unresolved finding into the next gate.
 
-- what changed, why, and how;
-- exact base/head revisions;
-- exact commands and results;
-- planning class and reviewed drift;
-- compatibility and frozen-contract impact;
-- data/methodology and point-in-time impact;
-- security and operations impact;
-- risks and rollback; and
-- each required agent result.
+Only the designated orchestrator/human performs git, PR, workflow, merge,
+release, and deployment actions. Human ownership remains final.
 
-A placeholder such as `not run` is not acceptable evidence. Stale hashes or
-review statuses are corrected before merge. CI and final validation bind to
-the exact PR head.
+## Release record
 
-See
-[Testing](https://github.com/vasilyevstan/stanstock/blob/0b98e9af062cd7749f4d40e284c70330b9c1ff97/docs/testing.md),
-[agent workflow](https://github.com/vasilyevstan/stanstock/blob/0b98e9af062cd7749f4d40e284c70330b9c1ff97/.github/agents/README.md),
-and
-[change planning](https://github.com/vasilyevstan/stanstock/blob/0b98e9af062cd7749f4d40e284c70330b9c1ff97/docs/change-planning.md).
+Every pull request records exact base/head, commands/results, compatibility
+and frozen-contract impact, data/methodology and point-in-time impact,
+security/operations impact, risk/rollback, and each required agent result.
+Stale hashes/statuses are corrected before merge.
+
+Publication and local activation require complete independent implementation,
+integrity, critic, exact-head CI, private operational and final acceptance
+evidence, plus a separate clarity/privacy review of the wiki. None follows
+automatically from an earlier gate. The actual release record is linked from
+[Home](Home#release-status).

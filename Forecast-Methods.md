@@ -1,332 +1,213 @@
 # Forecast Methods
 
-StanStock uses several deterministic methods because different horizons need
-different evidence. It never asks an LLM or fitted machine-learning model to
-produce a score, scenario, risk class, or recommendation.
+> Product/release state: [Home](Home#release-status).
 
-Literature motivates broad concepts. The exact lookbacks, maps, weights,
-buckets, caps, shifts, fade/reversion schedules, thresholds, support floors,
-and recommendation/publication gates are versioned StanStock policy choices.
+The replacement `research-product-v1` uses **two mathematical operators**,
+not an LLM, fitted machine-learning system, or vote among many old methods.
 
-## Released method map
-
-| Method/configuration | Role | Status |
+| Operator | Question it answers | Output |
 |---|---|---|
-| `default-v1` | Frozen legacy medium-weighted, multi-horizon decision policy | Generic/demo default; historical evidence is never relabeled as canonical advisory evidence |
-| `us-price-baseline-v1` | Frozen earlier price-only short decision method | Frozen predecessor; historical identity remains readable; not scheduled/default |
-| `us-price-baseline-v2` | Short decision score and recommendation | Scheduled/live default |
-| `us-price-baseline-v3` | Stricter explicit short decision method | Explicit research-only; not scheduled/default |
-| `us-price-medium-v1` | Separate 6m and 12m price-only advisory ranges | Scheduled/default medium method |
-| `us-price-medium-v2` | Stricter empirical-CDF and prequential validation experiment | Released, explicit research-only |
-| `us-sec-long-v1` | Frozen earlier SEC-backed 3y and 5y advisory method | Frozen predecessor; historical identity remains readable; not scheduled/default |
-| `us-sec-long-v2` | Separate 3y and 5y SEC-backed advisory scenarios | Default long method when SEC is enabled |
-| `us-sec-long-v3` | Prospective evidence-selection variant with frozen v2 arithmetic | Explicit research; not approved for activation |
-| `us-sec-long-v4` | Entity-growth, dilution, and one coherent five-year path | Released, explicit research-only and unactivated |
+| `us-relative-momentum-v1` | Has the stock risen or fallen relative to SPY over a skipped-month momentum window? | Explainable six-month Buy / Hold / Avoid research suggestion |
+| `us-price-fhs-v1` | What price-return distribution follows if recent drift and filtered return shocks continue under fixed assumptions? | Conditional Lower / Median / Upper projections at 6m, 12m, 3y and 5y |
 
-The stock page exposes these identities rather than pretending that all
-historical rows share one method.
+Published research motivates these choices. It does not prove this adapted
+single-stock policy is profitable or its projections accurate. There is no
+overall score, calibrated confidence percentage, or estimated probability
+of gain.
 
-Scheduled US runs select exactly `us-price-baseline-v2`,
-`us-price-medium-v1`, and, when SEC is enabled, `us-sec-long-v2`. They do not
-activate short v1/v3, medium v2, or long v1/v3/v4.
+## The six-month momentum suggestion
 
-## Common scoring structure
-
-Each available raw factor is transformed independently to a bounded 0-100
-score. Available factor scores are averaged into components; versioned weights
-combine available component scores, and missingness/freshness penalties are
-applied. Missing inputs reduce coverage and confidence rather than becoming
-zero.
-
-For explicit short V3, the basic maps are:
+Let `T` be the target market session. Stock and SPY use exactly the same
+endpoints:
 
 ```text
-H(x; low, high) = 100 * min(1, max(0, (x - low) / (high - low)))
-L(x; low, high) = 100 - H(x; low, high)
+stock_momentum = log(stock_close[T-21] / stock_close[T-252])
+SPY_momentum   = log(SPY_close[T-21] / SPY_close[T-252])
+relative_momentum = stock_momentum - SPY_momentum
 ```
 
-V3 has:
+This omits the most recent approximately one month. Positive direction
+requires both stock and relative momentum to be positive. Negative
+direction requires both to be negative; other combinations are mixed.
+Relative momentum is a difference in log returns, not a probability.
 
-- eight momentum/technical factors;
-- five risk/liquidity factors; and
-- three market-relative factors.
+Negative direction gives **Avoid**. Positive direction can give **Buy**
+only when all of these hold:
 
-Its RSI is Cutler/SMA RSI over the latest 14 close changes, not Wilder
-smoothing:
+- source identity, dates and required inputs are valid;
+- annualized volatility is no more than twice SPY's;
+- trailing 252-session drawdown is no worse than 50%;
+- compatible 20-session average dollar turnover is at least $5 million;
+- the immutable target-date close is at least $10.
+
+Otherwise the suggestion is **Hold**, with the exact restrictions. If
+momentum cannot be established, it is **unavailable**, not a made-up Hold.
+Missing risk or liquidity blocks Buy without erasing a valid negative
+signal. A failed advisory projection does not determine the suggestion.
+
+The horizon is the following **126 observed market sessions**, approximately
+six months. A research suggestion never places an order. Holdings may use
+read-only "review for sale/trim" wording without changing the ledger.
+
+## Why each projection has three numbers
+
+The three numbers are **quantiles of cumulative price returns**, not three
+probabilities:
+
+| Label | Quantile |
+|---|---|
+| Lower | 20th percentile |
+| Median | 50th percentile |
+| Upper | 80th percentile |
+
+An illustrative **Lower -10% / Median +5% / Upper +25%** describes one
+conditional distribution. The Lower-to-Upper interval has **60% model
+mass**, not 80%, and not demonstrated 60% real-world coverage. The median
+is not the mean. Neither bound is a worst-case loss, future maximum
+drawdown, stop price or guarantee.
+
+All four horizons use cumulative, split-adjusted **price returns excluding
+dividends**. Corresponding prices use the target-date reference close.
+Annualized displays, if present, must be labelled separately.
+
+## Filtered historical simulation
+
+Each stock and SPY require **757 consecutive common exchange-session
+closes**, ending exactly at the target. This gives 756 daily log returns,
+about three years. Missing sessions and invalid prices are not interpolated.
+Volumes are optional for projections but required for Buy liquidity. The
+currently documented Twelve Data source proves split-adjusted prices but not
+compatible split-adjusted volume. StanStock does not infer that compatibility:
+the direction and projections can calculate while turnover remains
+unavailable and a positive direction stays Hold.
+
+For daily log returns `r`, use their arithmetic mean `mu` and population
+variance `v`. Start `q[1] = v`:
 
 ```text
-G = mean(max(change, 0))
-D = mean(max(-change, 0))
-
-RSI = 50                         when G = D = 0
-RSI = 100                        when D = 0 < G
-RSI = 0                          when G = 0 < D
-RSI = 100 - 100 / (1 + G / D)   otherwise
+z[t] = (r[t] - mu) / sqrt(q[t])
+q[t+1] = 0.01*v + 0.94*q[t] + 0.05*(r[t] - mu)^2
 ```
 
-The V3 RSI score is `H(RSI; 30, 70)`. MACD is normalized by the latest
-positive close. Liquidity is the 20-session mean of `close * volume`, not raw
-share count. A compatible split transformation (`price * k`,
-`volume / k`) therefore leaves normalized signals and the recommendation
-unchanged.
+Discard 252 standardized returns, then center and rescale the remaining
+504 residuals to zero mean and unit second moment.
 
-The current price-baseline short weights are 50% momentum/technical, 30%
-risk/liquidity, and 20% market/sector. Current baseline BUY requires:
-
-- score at least 72;
-- complete risk no greater than 55;
-- confidence at least 45;
-- 20-session dollar turnover at least $5 million;
-- a complete short scenario; and
-- bear downside no worse than -8%.
-
-AVOID remains independently available for sufficiently weak score, high risk,
-or very low confidence. Missing risk blocks BUY but does not force HOLD.
-
-V3 composite risk uses one exact common 252-close asset/SPY window:
+Generate **8,192 paths**, sampling those residuals independently and
+uniformly with replacement:
 
 ```text
-P_vol  = H(annualized volatility; 0.12, 0.65)
-P_down = H(downside volatility; 0.08, 0.50)
-P_draw = H(abs(min(max drawdown, 0)); 0.05, 0.60)
-P_beta = H(abs(beta); 0, 2)
-risk   = (P_vol + P_down + P_draw + P_beta) / 4
+epsilon[h] = sqrt(q[h]) * sampled_residual[h]
+future_log_return[h] = mu + epsilon[h]
+q[h+1] = 0.01*v + 0.94*q[h] + 0.05*epsilon[h]^2
+price_return[H] = exp(sum(future_log_return[1:H])) - 1
 ```
 
-Beta is risk exposure, not quality or alpha, and is not a score factor.
+The initial forward variance is the last historical filtered variance.
+Horizon lengths are 126, 252, 756 and 1,260 sessions. Quantiles use NumPy's
+linear convention.
 
-## Short horizon: 1-10 trading days
+The coefficients and history window are fixed, versioned assumptions, not
+parameters fitted to the final holdout. PCG64 is seeded from method version,
+configuration hash, permanent listing UUID and target date. Repeated
+calculations with the same inputs reproduce the same paths; adding paths
+does not add independent financial evidence.
 
-The short method emphasizes price trend, momentum, volume, volatility,
-liquidity, and market-relative behavior. It produces empirical/rule-based
-bear, base, and bull cases plus deterministic recommendation gates.
+Invalid variance or residual scale is withheld with a reason, never
+replaced by an artificial floor or random jitter. An invalid or
+unrepresentable horizon triplet is withheld as a whole, not clipped.
 
-`us-price-baseline-v2` is the scheduled/default short method.
-`us-price-baseline-v3` is an explicit research method with stricter source
-selection and common-window risk rules. Neither nominal share price nor a
-price band raises conviction.
+## The important long-horizon assumption
 
-`manage.py analyze` remains research-only for both versions. V3 has a narrowly
-gated exceptional observed service path, but it must independently satisfy
-the production identity, clean-revision, source-cutoff, and next-session
-deadline checks; it is not default activation.
+The projection extrapolates the stock's **trailing three-year mean log
+return**. Long horizons amplify estimation error, regime change, corporate
+events and survivorship bias. Parameter uncertainty is not integrated.
+These are conditional projections, not fundamental fair values or reliable
+expected-return estimates.
 
-Short evidence is the only recommendation source for current price-baseline
-configurations. Canonical medium and long scenarios are advisory and cannot
-change BUY/HOLD/AVOID, opportunity ranking or highlighting, allocation,
-simulation signals, or decision hit rates.
+A **zero-log-drift sensitivity** subtracts `H * mu` from terminal log
+returns while retaining the same shocks. It shows dependence on the drift
+assumption; it is not another calibrated forecast or a guaranteed flat
+median.
 
-## Medium horizon: 6 months and 12 months
+Momentum and projected median can disagree because they measure different
+quantities. The application should explain that disagreement rather than
+blend it into an artificial consensus.
 
-The medium engine builds one immutable panel for the run. It uses fixed-epoch,
-non-overlapping 126- and 252-session cohorts and permits a forward label only
-when the complete outcome ends on or before the forecast cutoff.
+## What establishes predictive evidence
 
-Matching dimensions are intentionally bounded:
+The retrospective protocol is frozen before inspecting real candidate
+outcomes:
 
-- SPY-relative 12-month momentum;
-- drawdown from the 52-week high;
-- trailing volatility; and
-- SPY trend/volatility regime.
+- exchange-session anchor grid starts at 2019-09-03, spaced by horizon, with
+  756 prior returns for every eligible anchor;
+- development outcomes finish before 2024;
+- validation anchors and complete outcomes both lie within 2024;
+- final-holdout anchors begin in 2025 and outcomes finish by 2026-09-11;
+- incomplete histories, immature outcomes and partition-crossing intervals
+  are identified rather than borrowed from another partition.
 
-The fallback order drops dimensions deterministically until an eligible
-matched set exists, ending at the unconditional distribution. Each origin
-cohort has equal total weight so a period with many current-universe stocks
-cannot dominate solely by row count.
+Comparators are zero-log-drift and historical-log-drift Gaussian models
+with constant variance `H * v` on the same paired scope and support. Reports
+compare **mean absolute error of the median forecast**, quantile losses,
+interval width/inclusion and central-60% interval score. MAE, pinball loss and
+interval score are lower-is-better; width and inclusion are descriptive, not
+standalone quality rankings.
+Average within target cohorts before comparing across cohorts; many stocks
+at one target do not become many independent time observations.
 
-For default medium V1, with `K` effective matched cohorts and prior strength
-4, each matched quantile is blended with its corresponding unconditional
-quantile:
+The report must show failed baseline comparisons and empty or insufficient
+long-horizon partitions. Calculable projections remain visible, with
+unestablished skill or worse-than-baseline results disclosed. Simulated
+path count never unlocks a gain probability.
 
-```text
-w = K / (K + 4)
-q_v1 = w * q_matched + (1 - w) * q_unconditional
-```
+The performance page also shows historical-anchor **numerical sensitivity**:
+available quantile comparisons, those exceeding the frozen tolerance when
+paths increase from 8,192 to 16,384, and comparisons that could not be
+assessed. The tolerance is the larger of one percentage point of return or
+2% of the production interval width. Zero available comparisons is not a
+pass. A reproducible numerical warning is retained, not tuned away, and does
+not establish market accuracy or add independent market observations.
 
-Medium V2 instead forms one mixture distribution. With `K` matched origin
-cohorts:
+Forward momentum evaluation requires exact stock and SPY endpoints. Buy
+succeeds only when the stock rises and exceeds SPY; Avoid only when it
+falls and underperforms SPY. Hold and unavailable suggestions have no
+success label. Advisory projections have no recommendation-success label.
 
-```text
-w = K / (K + 4)
-F(x) = w * F_matched(x) + (1 - w) * F_unconditional(x)
-```
+Current-universe/current-vintage reconstruction is not historically
+observed skill. A research-grade provider source may support that replay, but
+source-run revision, replay execution revision, report generation, and actual
+registration availability remain separate. Immutable observed predictions
+accumulate separate forward evidence, with each issuance proving its own
+deadline.
 
-Bear/base/bull are the first-support p20/p50/p80 values from this one mixture.
-Strict positive-return probability is:
+## Under-$10 research and old methods
 
-```text
-P(return > 0) = 1 - F(0)
-```
+A qualified monitored Under-$10 stock can receive momentum research and
+all four price-only projections. It remains a **speculative watch with
+0% new allocation**, not a Buy promotion or portfolio approval. Price-only
+projections do not satisfy the separate dilution, solvency, corporate-action
+or investment-activation requirements. Nominally low price is not alpha.
 
-Zero is non-positive. The bear-to-bull band is a nominal central 60% analog
-range, not a calibrated prediction, credible, or confidence interval.
+SEC facts are not required by these price-only operators. Old short scoring,
+empirical ranges and SEC-backed long methods remain available as
+[archived methods](Archived-Forecast-Methods), with their original immutable
+records and limitations. They are not silently substituted into new cards.
 
-V1 publishes probability only after its configured support/diversity,
-base-case MAE, and absolute Brier gates pass. V2 uses matured-only, prior-only
-prequential evidence and requires strictly positive raw Brier skill versus the
-prior-only unconditional reference:
+## Research grounding
 
-```text
-Brier skill = 1 - BS_model / BS_reference
-```
+- Jegadeesh and Titman (1993), momentum portfolios:
+  [DOI](https://doi.org/10.1111/j.1540-6261.1993.tb04702.x).
+- Carhart (1997), momentum-factor context:
+  [DOI](https://doi.org/10.1111/j.1540-6261.1997.tb03808.x).
+- Bollerslev (1986), conditional-variance structure:
+  [DOI](https://doi.org/10.1016/0304-4076(86)90063-1).
+- Barone-Adesi, Giannopoulos and Vosper (1999), *VaR without correlations
+  for portfolios of derivative securities*, Journal of Futures Markets
+  19(5), 583-602: filtered-residual simulation motivation.
+- J.P. Morgan/Reuters (1996), *RiskMetrics - Technical Document*, fourth
+  edition: daily exponential-volatility reference.
 
-V2 also reports descriptive p20-p80 inclusion, strict miss rates, mean width,
-and the alpha-0.40 interval score:
-
-```text
-(upper - lower)
-+ 5 * (lower - actual)   when actual < lower
-+ 5 * (actual - upper)   when actual > upper
-```
-
-These panels use the current configured universe and are survivorship-biased
-research reconstructions. Positive Brier skill is not calibrated probability,
-statistical significance, profitability, alpha, or observed live skill.
-
-## Default long horizon: 3 years and 5 years
-
-The default `us-sec-long-v2` method combines point-in-time SEC facts, compatible
-per-share history, sustainable-growth inputs, same-family SIC peers, and
-bounded multiple reversion. FCF/share has priority. EPS/share is eligible only
-when FCF evidence is genuinely unavailable; negative or incomplete FCF cannot
-select a more favorable fallback.
-
-For scenario `s`, its released arithmetic is:
-
-```text
-h_s = clamp(historical per-share growth + growth delta_s, -20%, 25%)
-r_s = clamp(reinvestment rate * reinvestment multiplier_s, 0%, 125%)
-p_s = clamp(peer per-share growth + growth delta_s, -15%, 25%)
-
-g_s = clamp(
-    0.45 * h_s
-  + 0.30 * clamp(ROIC * r_s, -10%, 25%)
-  + 0.25 * p_s,
-  -15%, 25%
-)
-
-growth_s[t] = fade[t] * g_s + (1 - fade[t]) * 2.5%
-
-destination multiple_s =
-    clamp(peer multiple * peer-multiple multiplier_s, family min, family max)
-
-terminal multiple_s = clamp(
-    exp(
-        (1 - reversion) * ln(bounded current multiple)
-        + reversion * ln(destination multiple_s)
-    ),
-    family min,
-    family max
-)
-
-cumulative price return_s =
-    product(1 + growth_s[t])
-    * terminal multiple_s / actual current multiple
-    - 1
-```
-
-Bear/base/bull use growth deltas `-4%/0/+3%`, reinvestment multipliers
-`0.75/1/1.15`, and peer-multiple multipliers `0.80/1/1.15`. The 3y path uses
-fades `[0.70, 0.40, 0.15]` and 45% multiple reversion. The 5y path uses fades
-`[0.80, 0.60, 0.40, 0.20, 0]` and 70% multiple reversion. These are separate
-frozen paths: their cumulative results are distinct forecasts, not slices of
-one shared path. FCF multiples use family bounds `3x-60x`; EPS multiples use
-`5x-50x`. A raw current multiple below its family floor is withheld rather
-than raised, and the actual current multiple remains the return denominator.
-Annualized figures are derived only for display.
-
-Required inputs include compatible annual and TTM metric/share evidence,
-diluted-EPS reconciliation, a bounded GAAP accrual tax proxy, compatible
-invested-capital observations, and a peer floor. Unsupported financial
-industries, inconsistent share bases, stale facts, weak peer sets, or
-incompatible price evidence produce `Insufficient evidence`. Positive-return
-probability is unavailable.
-
-## Experimental long V4: one coherent path
-
-`us-sec-long-v4` is a separate, unactivated research method. It estimates
-reported-GAAP entity growth, estimates dilution separately, and translates
-entity growth to per-share growth exactly once.
-
-V4 keeps two roles from the same checksummed, exact target-date Parquet row:
-
-```text
-valuation_value = Decimal(str(close))
-ledger_value = canonical_long_v4_price(valuation_value)
-```
-
-`valuation_value` is the unrounded physical close used for current-multiple
-eligibility, scenario arithmetic, evidence replay, and the realized-return
-denominator. `ledger_value` is the six-decimal value stored in
-`StockAnalysis.current_price` and `Prediction.price_at_prediction`; it must
-not replace the physical value in V4 arithmetic. Outcome evaluation
-authenticates an exact target-date close equal to `valuation_value`, computes
-`terminal_close / valuation_value - 1`, and quantizes once to four decimals
-with `ROUND_HALF_EVEN`. These are daily-close roles and do not imply intraday
-precision.
-
-For annual entity metrics `M_i` and matching diluted shares `S_i`:
-
-```text
-G_target = median(clamp(M_i / M_(i-1) - 1, -0.20, 0.25))
-D_base   = clamp(max(0, median(S_i / S_(i-1) - 1)), 0, 0.15)
-G_peer   = clamp(median(admitted peer G_target), -0.15, 0.25)
-```
-
-For scenario `s`:
-
-```text
-T_s = clamp(G_target + growth_delta_s, -0.20, 0.25)
-P_s = clamp(G_peer   + growth_delta_s, -0.15, 0.25)
-E_s = clamp(0.5 * T_s + 0.5 * P_s, -0.15, 0.25)
-D_s = clamp(D_base * dilution_multiplier_s, 0, 0.15)
-
-entity growth_s[t] = fade[t] * E_s + (1 - fade[t]) * 2.5%
-per-share growth_s[t] = (1 + entity growth_s[t]) / (1 + D_s) - 1
-
-destination multiple_s =
-    clamp(peer multiple * peer-multiple multiplier_s, family min, family max)
-
-terminal multiple_s[t] =
-    exp(
-        (1 - reversion[t]) * ln(bounded current multiple)
-        + reversion[t] * ln(destination multiple_s)
-    )
-
-cumulative price return_s[T] =
-    product(t=1..T, 1 + per-share growth_s[t])
-    * terminal multiple_s[T] / actual current multiple
-    - 1
-```
-
-Bear/base/bull use growth deltas `-4%/0/+3%`, dilution multipliers
-`1.25/1/0.75`, and peer-multiple multipliers `0.80/1/1.15`. One five-year
-entity path fades by `[0.80, 0.60, 0.40, 0.20, 0]` toward 2.5%; multiple
-reversion progresses by `[0.14, 0.28, 0.42, 0.56, 0.70]`. The 3y and 5y
-views are exact years 3 and 5 of that same path. Among the released long
-methods, V4 alone uses this one coherent five-year path.
-
-V4 free cash flow is `operating cash flow - abs(capex)`. Net income can be used
-only when admitted raw FCF evidence is genuinely absent. The method makes no
-NOPAT, ROIC, reinvestment, R&D-capitalization, causal growth, or project-IRR
-claim. Confidence and positive-return probability remain unavailable.
-
-## Evaluation
-
-Canonical maturities are 10, 126, 252, 756, and 1260 observed sessions.
-Decision and advisory outcomes stay separate:
-
-- decision: BUY/AVOID/HOLD success under the frozen decision contract;
-- advisory: sign match, range/envelope inclusion, signed base error, and
-  benchmark return with `success=NULL`.
-
-Reportable advisory metrics require observed, on-time, provider-backed
-evidence, exact method/config/provider/horizon/revision cohorts, non-overlapping
-target dates, listing breadth, and calendar span. Research reconstructions
-remain visible but excluded from observed headline claims.
-
-See the authoritative
-[methodology](https://github.com/vasilyevstan/stanstock/blob/0b98e9af062cd7749f4d40e284c70330b9c1ff97/docs/methodology.md)
-and
-[forecast roadmap](https://github.com/vasilyevstan/stanstock/blob/0b98e9af062cd7749f4d40e284c70330b9c1ff97/docs/forecast-roadmap.md)
-for frozen configuration details and additional nonclaims.
+StanStock adapts these ideas; it does not reproduce the papers' portfolio
+construction, fitted parameters, total returns or trading costs. Exact
+formulas, rounding and nonclaims are documented in the repository's
+[price-research reference](https://github.com/vasilyevstan/stanstock/blob/f5f3a32f60c66a073bada9778d95c942e65865da/docs/price-research.md).

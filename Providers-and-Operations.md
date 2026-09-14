@@ -1,49 +1,51 @@
 # Providers and Operations
 
-StanStock is usable without any live source. Synthetic demo data is the
-default; every live source is separately gated.
+> Product/release state: [Home](Home#release-status).
 
-## Provider status
+StanStock is usable without a live source. `synthetic_demo` is the default;
+every live source is separately gated. The main app's research-product feature
+setting defaults on (`STANSTOCK_RESEARCH_PRODUCT_ENABLED=true`), but that does
+not enable a provider or create observed evidence.
 
-| Source | Released verdict | Current boundary |
+## Provider boundary
+
+| Source | Verdict | Boundary |
 |---|---|---|
-| `synthetic_demo` | Built in | Default, deterministic, visibly synthetic |
-| Twelve Data | `CONDITIONAL_GO` | Private bounded US prices only; explicit account-rights activation; no redistribution |
-| SEC EDGAR | `GO` subject to local preflight | US filings/facts with identifying User-Agent and fair-access controls |
-| ECB Data Portal EXR | `GO` | Bounded SDMX adapter/probe; no released scheduled live FX ingestion |
-| filings.xbrl.org | `CONDITIONAL_GO` | Bounded index/xBRL-JSON adapter/probe; no released European ingestion workflow |
-| Stooq | `NO_GO` | No access-control bypass; automation/retention rights were not verified |
-| European live equity prices | Deferred | No approved provider |
+| `synthetic_demo` | Built in | Offline, deterministic, visibly synthetic research |
+| Twelve Data | `CONDITIONAL_GO` | Private bounded US price path after non-demo key, current rights, owner/display, quota, identity, and cutoff gates |
+| SEC EDGAR | Conditional runtime use | Separate fundamentals/archive workflow; **not required** for active price research |
+| filings.xbrl.org | Bounded adapter/probe | Documented jurisdiction/lag limitations |
+| ECB EXR | Bounded adapter/probe | Point-in-time FX capability; not an active USD price-model input |
+| Stooq | `NO_GO` | No access-control bypass; automation/retention rights unverified |
+| European live equity prices | Deferred | No approved source |
 
-Provider terms and behavior can change. The source probe records current
-runtime classifications but does not grant rights or enable a provider.
-Capability verdicts are engineering gates, not legal-entitlement findings.
+Provider documentation and account rights can change independently of the
+code. The source probe records runtime capability; it does not grant legal
+rights, enable a provider, release the product, or authorize publication.
 
-## Demo operations
+## Safe demo
 
 ```bash
-uv run python manage.py seed_demo
 uv run python manage.py refresh_demo
 ```
 
-Both commands are synthetic-only. `refresh_demo` validates its target against
-an observed synthetic benchmark session and uses the same target-job
-idempotency pattern as scheduled work.
+The demo follows the real intake, membership, calculation, persistence,
+verification, and reader path with genuine `synthetic_demo` identities. It
+includes qualified, insufficient-history, and Under-$10 cases. It performs no
+live fetch and can never be called observed or predictive evidence.
 
-## Optional US workflow
+## Live stop/go gate
 
-The high-level sequence is:
+Before any private US acquisition:
 
-1. Store the key in an approved private secret source for manual use.
-2. Run `source_spike`.
-3. Confirm that the account rights cover the intended private use.
-4. Explicitly enable the provider.
-5. Run one manual `daily --region us`.
-6. Verify jobs, assets, analyses, predictions, and provider status locally.
-7. Prepare the schedule's private project-root `.env` as described below;
-   only then install the local schedule.
+1. verify current account rights for the exact use/audience;
+2. store a non-demo key in an approved secret source;
+3. run the bounded `source_spike`;
+4. record the required personal/internal-display authorization;
+5. keep the candidate scope bounded; and
+6. keep redistribution disabled.
 
-Example commands, without a credential value:
+Examples omit secret values:
 
 ```bash
 uv run python manage.py store_twelve_data_key
@@ -53,194 +55,191 @@ uv run python manage.py configure_twelve_data \
   --enable \
   --plan basic \
   --confirm PERSONAL_SINGLE_USER_NONCOMMERCIAL_AUTHORIZED
+```
+
+Basic mode is restricted to the explicitly authorized single user. Another
+plan/agreement requires its own internal-display authorization.
+
+The keychain commands above are interactive onboarding, not unattended
+scheduler configuration. Before installing automation, configure the ignored,
+owner-only project `.env` file with mode `0600` using the repository's
+operations guidance. The scheduler must be able to read that file without an
+interactive prompt; keychain fallback is deliberately disabled. Never put
+populated values in command arguments, a plist, documentation, or logs.
+
+Stop on missing/expired rights, demo/missing key, disabled provider, owner or
+audience mismatch, Basic extra-user violation, quota refusal, catalog/security
+ambiguity, checksum failure, future/malformed data, inadequate exact history,
+dirty observed checkout, or missed issuance deadline.
+
+### Price and volume are different provenance claims
+
+The reviewed Twelve Data source establishes split-adjusted price history for
+price returns excluding dividends. Its currently documented behavior does not
+prove that volume is adjusted on a compatible split basis.
+
+StanStock does not infer that compatibility. Direction, volatility, drawdown,
+and projections may calculate while turnover remains unavailable. In that
+case a positive direction stays HOLD instead of becoming BUY.
+
+## Bounded admission
+
+Each intake captures before provider work:
+
+- the unchanged 100-name core;
+- at most 20 owner-saved requests;
+- permanent listing identity and owner/authorization state; and
+- an issuance key.
+
+SPY is acquired/reused separately and is not a stock candidate. Existing
+qualified registered history is recovered before provider enablement,
+credential resolution, or quota use. Missing candidates are bounded and keep
+explicit pending/rejected/insufficient states.
+
+## Manual research
+
+```bash
 uv run python manage.py daily --region us
 ```
 
-The interactive Keychain commands support manual use. The unattended
-LaunchAgent explicitly disables Keychain fallback, so a key stored only in
-Keychain is not sufficient for the schedule. Its scheduled Twelve Data child
-requires `TWELVE_DATA_API_KEY` in the private project-root `.env` described
-below.
+With the product enabled:
 
-Basic mode is restricted to one active StanStock user recorded during an
-explicit personal, non-commercial, non-redistributed attestation. Other plans
-require the separate internal-display confirmation. The owner must verify
-current account terms; the application guard is not legal advice.
+- US daily is **always research-grade**;
+- `--issuance-key` defaults to `manual`;
+- the same key retries the same captured set;
+- a new non-reserved key starts a deliberate same-target intake; and
+- `scheduled` is reserved and rejected for manual use.
 
-The curated workflow uses 100 US common-stock symbols plus one SPY request.
-SPY is fetched once and the same immutable series supports benchmark evidence
-and the investable ETF listing. The local Basic budget is 8 credits/minute and
-800/day; a full configured market run is approximately 103 credits. StanStock
-cannot see credits consumed by another application on the same account.
+The generic `manage.py analyze` command is demo/research tooling, not the live
+US or observed-reissue interface. It defaults to the generic demo provider,
+default scoring configuration, and `code_revision()` (including its
+`"working-tree"` fallback), and explicitly uses `issued_on_time=False`. No
+provider/config/benchmark/revision option can turn it into observed issuance.
 
-## SEC workflow
+## Schedule
 
-SEC EDGAR needs no API key, but automated requests must carry a private
-identifying application/contact value in `SEC_USER_AGENT`.
+The reviewed macOS LaunchAgent runs at **03:30 Europe/Tallinn local time,
+Tuesday through Saturday**:
 
 ```bash
-uv run python manage.py source_spike \
-  --skip twelve_data,stooq,filings_xbrl_org,ecb
-uv run python manage.py configure_sec --enable
-uv run python manage.py fetch_sec_mapping
-uv run python manage.py sync_sec_fundamentals --target-date YYYY-MM-DD
-```
-
-Do not put the identifying contact value in Git, command examples, screenshots,
-job metadata, or logs. Enable SEC only after the bounded preflight succeeds
-from the actual runtime network.
-
-The ingestion preserves official mapping, current and historical submissions,
-Companyfacts, filing boundaries, revisions, and current SIC snapshots before
-normalization. Provider/network failure remains an explicit job failure; it is
-not interpreted as a company having no fundamentals.
-
-## Daily local schedule
-
-The supported macOS LaunchAgent invokes one recoverable refresh at **03:30
-local time, Tuesday through Saturday**.
-
-Before installation, create the ignored `.env` in the project root. It must be
-owned by the current user and have mode `0600` (for example, `chmod 600 .env`);
-the installer rejects a missing file, a different owner, or any group/other
-access. Define the scheduled credentials with private values:
-
-```dotenv
-TWELVE_DATA_API_KEY=<private-api-key>
-# Required only when scheduled SEC ingestion is enabled:
-SEC_USER_AGENT=<identifying-application-and-monitored-contact>
-```
-
-`TWELVE_DATA_API_KEY` is required for the scheduled Twelve Data child.
-`SEC_USER_AGENT` is required when scheduled SEC ingestion is enabled. The
-entrypoint loads this file before Django settings and explicitly disables
-unattended Keychain fallback, so a key stored only in Keychain cannot service
-the schedule. Keep the populated file out of Git, screenshots, and logs.
-
-The LaunchAgent runs `.venv` directly on the host. Its database and data
-settings must therefore match that direct runtime: configure a host-reachable
-`DATABASE_URL` or `STANSTOCK_SQLITE_PATH` and a host-valid
-`STANSTOCK_DATA_DIR`. Do not blindly copy container-only `/app/...` paths from
-Compose into this file.
-
-After those prerequisites, install and inspect the schedule:
-
-```bash
-.venv/bin/python manage.py launchd_refresh install
+.venv/bin/python manage.py launchd_refresh install --timezone Europe/Tallinn
 .venv/bin/python manage.py launchd_refresh status
 ```
 
-Installation checks more than a year of regular/early XNYS closes and
-US/local DST transitions. Every scheduled invocation must satisfy:
+Installation verifies regular and early XNYS closes plus Tallinn/New York DST
+behavior. A timezone change requires reinstallation. A late sleep/wake run
+cannot backdate an issuance.
+Confirm `status` reports the selected timezone and 03:30 Tuesday-Saturday
+schedule, and that the machine timezone matches before relying on automation.
 
-```text
-XNYS close + provider publication delay <= 03:30 local < next XNYS open
-```
+The private scheduler environment must point to the same database, asset
+directory, owner, product profile/configuration, and serving profile as the web
+process. Keychain fallback is disabled for unattended work. Keep credentials
+and local paths out of documentation and logs.
 
-An unsafe timezone blocks installation rather than moving the selected time.
-A timezone change blocks runtime until reinstall. A late sleep/wake invocation
-cannot manufacture an observed call.
+The scheduled parent records independent market/intake/issuance, evaluation,
+and portfolio children. It verifies child identity, membership, manifests,
+physical checksums, calculation proof, and the exact one-analysis/five-row
+output. Parent success is not accepted from a status field alone.
 
-At this release, `Europe/Tallinn` passes the same 400-day validation, including
-local and New York DST changes plus regular and early XNYS closes. This is not
-a universal claim that 03:30 is safe in every timezone: installation validates
-the machine's own IANA timezone and refuses an unsafe zone.
+### Observed issuance
 
-The scheduled checkout must be clean and committed so observed predictions
-record an exact 40-character revision. A separate clean runtime checkout can
-share the same configured SQLite database and asset directory when the
-development checkout is intentionally dirty.
+Fresh scheduled observed work requires:
 
-The aggregate refresh records independently recoverable children:
+- an eligible target window;
+- current owner/display authorization;
+- `research-product-v1` and its pinned configuration;
+- `provider="twelve_data"` and SPY benchmark;
+- a clean committed checkout;
+- exact 40-hex `STANSTOCK_CODE_REVISION`; and
+- proof before commit that evidence is cutoff-safe and issuance precedes the
+  next regular XNYS session open.
 
-1. enabled SEC ingestion;
-2. market retrieval, universe snapshot, analysis, and prediction;
-3. provider/maturity-filtered outcome evaluation; and
-4. immutable portfolio snapshots for the resolved XNYS session.
+An unsafe explicit observed request raises; it is not downgraded silently.
+Only an exceptional direct service call to
+`analyze_snapshot(..., issued_on_time=True, ...)` can request an observed
+same-target reissue, after independently rebinding all production
+provider/config/benchmark/revision/deadline gates. No reissue inherits another
+version's on-time status.
 
-A retry recovers completed children before resolving credentials or spending
-quota. A failed enabled SEC stage blocks analysis rather than presenting stale
-facts as current. Evaluation and portfolio snapshots are attempted
-independently after market success.
+## Recovery and status
 
-The scheduled market child binds `us-price-baseline-v2` and
-`us-price-medium-v1`; when SEC is enabled it also binds `us-sec-long-v2`.
-Short v1/v3, medium v2, and long v1/v3/v4 remain unscheduled.
+A retry verifies already committed target work before provider checks or
+quota:
 
-### Remove the local schedule
+- recorded parent and child jobs;
+- captured owner/intake/issuance identity;
+- immutable membership/admission state;
+- exact catalog, stock, and SPY source assets;
+- calculation/output manifests; and
+- physical file checksums.
 
-Remove the LaunchAgent without deleting historical logs or job evidence:
+Conflicting completed runs are an integrity error. A saved pending candidate
+does not block qualified core output, disappear from the denominator, or count
+as analyzed. My List changes affect only a later intake.
+
+Operational verification uses:
+
+1. authenticated `/status` for health, jobs, admission, freshness, and
+   verification;
+2. `/opportunities` and stock detail for product/method/source/timing;
+3. `/predictions` for one decision plus four advisory rows;
+4. `/performance` for separated observed and retrospective evidence;
+5. `launchd_refresh status` for trigger/timezone/profile;
+6. `verify_assets` for file/checksum closure; and
+7. private structured logs for exact child failure.
+
+Ordinary HTTP GET performs no provider acquisition, calculation, replay, or
+registration.
+
+## Read-only retrospective replay
 
 ```bash
-.venv/bin/python manage.py launchd_refresh uninstall
+uv run python manage.py replay_price_product \
+  --run ANALYSIS_RUN_UUID \
+  --all-selected \
+  --format json \
+  --output-file PRIVATE_NEW_REPORT_FILE
 ```
 
-## Did data actually arrive?
+Replace the output placeholder with a new private file outside
+`STANSTOCK_DATA_DIR`. Omit the option only when intentionally viewing a report
+in a private terminal; stdout can contain source/listing details and must not
+be copied into public logs or issues.
 
-Use several local signals; do not rely on a provider dashboard alone.
+The caller selects either all recorded members or explicit listing UUIDs. The
+CLI:
 
-1. Open authenticated `/status` and check provider state, recent target-date
-   jobs, asset-store status, prediction counts, latest analyses, and
-   unresolved failures.
-2. Run:
+- reads immutable registered source evidence;
+- contacts no provider and resolves no credentials;
+- creates no jobs, assets, analyses, predictions, or study rows;
+- cannot create observed evidence; and
+- writes only to a new exclusive mode-0600 file outside
+  `STANSTOCK_DATA_DIR` when `--output-file` is used.
 
-   ```bash
-   .venv/bin/python manage.py launchd_refresh status
-   ```
+## Registration
 
-   Confirm the job is installed and loaded, the actual trigger is 03:30
-   Tuesday-Saturday, and the recorded timezone still matches the machine.
-3. Run the bounded provider probe when testing access:
+Study registration is neither a public management command nor a GET:
 
-   ```bash
-   uv run python manage.py source_spike
-   ```
+```python
+register_price_product_study(run=run, store=store)
+```
 
-   Run it only when deliberately testing external access: it contacts each
-   unskipped source and can consume one Twelve Data credit. A successful probe
-   does not enable the provider or prove display rights.
-4. Verify every registered immutable asset:
+The parent-invoked service calculates all selected listings itself under the
+frozen protocol. It accepts no caller-authored metrics and registers a
+canonical private report for each source run. New source runs append reports;
+same-run retries reuse evidence, while conflicting or duplicate identities
+fail closed. The performance page only
+reads and re-verifies registered evidence.
 
-   ```bash
-   uv run python manage.py verify_assets
-   ```
+Replay execution revision, source-run revision, report generation time, and
+actual registration availability are separate facts. A report becomes visible
+only after source, physical-integrity and current-owner verification. An
+installation without a registered report shows that absence explicitly.
 
-   A missing file or checksum mismatch is a failure.
-5. Inspect the latest `JobRun` state. `success`, `skipped`, `no_data`,
-   `failed`, and `running` have distinct meanings. A repeated successful target
-   should be skipped without another provider request.
-6. Open the affected stock detail and `/predictions`; confirm the expected
-   target date, provider, source asset, configuration, code revision,
-   `generated_at`, `data_cutoff`, universe grade, and issuance status.
-7. Review the private structured logs for the exact child failure. Common
-   causes of no provider traffic are: already-completed target recovery, dirty
-   scheduled checkout, disabled provider, unavailable non-interactive
-   credential source, quota refusal, holiday/no eligible session, missed
-   on-time deadline, or an upstream SEC-stage failure.
+## Backups and safe rollback
 
-Never solve a missing-request symptom by bypassing the clean-revision,
-deadline, entitlement, quota, SEC, provenance, or asset-checksum gates.
-
-## Job states and retries
-
-Jobs are keyed by job, region, target date, and attempt. One successful target
-cannot execute twice.
-
-| State | Meaning |
-|---|---|
-| `success` | Required work completed; do not repeat it |
-| `skipped` | Already complete or intentionally ineligible |
-| `no_data` | No usable source data; a later retry may be valid |
-| `failed` | Explicit failure recorded |
-| `running` | Active attempt; a stale row is failed by the next lock holder |
-
-Historical `--target-date` catch-up is research-grade. `manage.py analyze` is
-always research tooling and explicitly uses `issued_on_time=False`; changing
-provider/config flags cannot make it an observed issuance path.
-
-## Backup, restore, and provider termination
-
-Backups contain the database and every registered asset:
+Database and registered assets are one recovery unit:
 
 ```bash
 uv run python manage.py backup
@@ -248,23 +247,25 @@ uv run python manage.py restore BACKUP_BUNDLE.tar.gz --verify-only
 uv run python manage.py restore BACKUP_BUNDLE.tar.gz --confirm RESTORE
 ```
 
-Stop web/job processes before restore. Restore rejects path traversal,
-symbolic links, missing/unlisted members, size/checksum mismatches, and wrong
-database format. PostgreSQL restore is fail-fast and single-transaction.
+Keep backups private and outside the data directory. Stop web/jobs before
+restore. Verify paths, members, checksums, and database format before
+destructive work.
 
-If Twelve Data rights end, disabling the provider is not enough. Immutable
-assets can be referenced by analyses, predictions, outcomes, and backups, so
-the supported process is a full StanStock installation reset covering the
-database, data assets, backups, snapshots, and replicas after the key is
-revoked/removed. Selective purging is intentionally unsupported.
+Before a migration or schema change, create and verify a paired private
+database-and-assets backup. Do not treat a database-only dump as a rollback
+plan, or proceed when the paired backup cannot be verified.
 
-Disable new provider work immediately before that reset:
+A software rollback disables prospective serving/scheduling or redeploys a
+compatible revision while preserving every immutable prediction, source,
+membership, outcome, and study row. Do not reset successful jobs, rewrite old
+definitions, or refetch just to make rollback look complete.
 
-```bash
-uv run python manage.py configure_twelve_data --disable
-```
+If provider retention rights end, disable acquisition/display immediately and
+follow the documented rights-termination procedure for every database, asset,
+backup, snapshot, replica, and external copy. Do not selectively mutate
+immutable ledgers or restore a bundle that reintroduces prohibited data.
 
-See the repository's
-[operations manual](https://github.com/vasilyevstan/stanstock/blob/0b98e9af062cd7749f4d40e284c70330b9c1ff97/docs/operations.md)
-and
-[source capability record](https://github.com/vasilyevstan/stanstock/blob/0b98e9af062cd7749f4d40e284c70330b9c1ff97/docs/source-spike.md).
+See the repository's [operations
+manual](https://github.com/vasilyevstan/stanstock/blob/main/docs/operations.md)
+and [source capability
+record](https://github.com/vasilyevstan/stanstock/blob/main/docs/source-spike.md).

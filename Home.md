@@ -1,119 +1,122 @@
 # StanStock
 
-> Wiki baseline: StanStock `main` at
-> [`0b98e9a`](https://github.com/vasilyevstan/stanstock/commit/0b98e9af062cd7749f4d40e284c70330b9c1ff97),
-> including [#49](https://github.com/vasilyevstan/stanstock/pull/49).
+StanStock is a local-first Django application for private, transparent stock
+research and immutable evidence tracking. It is a research tool—not a broker,
+automated trading service, autonomous investor, or promise of performance.
 
-StanStock is a private, local-first Django application for transparent stock
-research, immutable prediction tracking, portfolio research, backtesting, and
-simulation. It is a rules-based research system, not an automated trading
-service, broker, or promise of investment performance.
+## Release status
 
-The default experience uses deterministic synthetic data. The optional live
-price path is a bounded, private, US-only Twelve Data workflow that remains
-disabled until the owner confirms the required account rights and enables it;
-this capability boundary is not an entitlement claim.
-SEC EDGAR has a separately gated fundamentals-ingestion workflow. ECB and
-filings.xbrl.org are bounded adapter/probe capabilities at this release, not
-scheduled ingestion workflows; persisted FX evidence remains point-in-time
-controlled.
+This wiki describes **`research-product-v1`**: momentum research and
+price-only projections, with earlier score-led methods kept in an explicit
+archive. [The release record](https://github.com/vasilyevstan/stanstock/pull/53)
+contains the exact source revisions, independent reviews, CI and operational
+acceptance evidence.
 
-## Who builds StanStock versus what runs
+An existing installation does not upgrade automatically. Its code, database,
+asset storage, serving profile and scheduler must be aligned through the
+[operations procedure](Providers-and-Operations). A release or successful
+calculation is not proof of forecasting skill; historical comparisons and
+their limitations remain visible separately.
 
-StanStock is developed and reviewed with the help of AI **development and
-review agents** (architect, simplifier, developer, research integrity,
-critic-tester, and final validator). These agents read and edit *source code*
-during development; they are described in
-[Testing and Review](Testing-and-Review).
+## Product purpose
 
-Nothing in the running application is an AI agent. The **runtime** is
-deterministic Django code. It does not forecast with a model, decide on its
-own to call a provider, trade, or act as an autonomous investor. Authenticated
-browsing never triggers a provider request or a new analysis. Live provider
-access happens only through enabled, deterministic management-command
-workflows the owner runs explicitly (for example `source_spike`, `daily`, and
-the SEC ingestion commands), including the optional local schedule that wraps
-the refresh. See the
-[data flow](Architecture-and-Point-in-Time-Integrity#data-flow-at-a-glance)
-for the exact path.
+The redesign answers two deliberately separate questions:
 
-## Released capabilities
+| Method | Question | Output |
+|---|---|---|
+| `us-relative-momentum-v1` | Has the stock moved positively or negatively relative to SPY over a 12–1 window? | One explainable six-month BUY / HOLD / AVOID research suggestion |
+| `us-price-fhs-v1` | What conditional price-return distribution follows if recent drift and filtered shocks continue? | Lower / Median / Upper at 6m, 12m, 3y, and 5y |
 
-| Area | Current behavior |
-|---|---|
-| Research | Deterministic short decision scoring plus separate 6m/12m and 3y/5y advisory methods |
-| Method comparison | Stock detail presents horizon methods side by side without voting, blending, or inventing consensus |
-| Evidence | Immutable source assets, explicit availability/retrieval times, historical cutoffs, and observed versus research grades |
-| Predictions | Append-only decision/advisory ledger with method, configuration, provider, code revision, and outcome provenance |
-| Monitoring | Private **My list** with add/remove support from known listings or stored provider catalogs |
-| Affordability | Neutral USD price bands; Under $10 remains a speculative watchlist with a 0% new-allocation cap |
-| ETF | SPY can be valued as an ETF while remaining outside stock scoring, predictions, and opportunity ranking |
-| Portfolios | Private holdings, immutable deposits and recorded purchases, monthly allocation previews, and immutable valuations |
-| Simulation | One deterministic accounting engine with point-in-time FX and complete input/result asset hashes |
-| Operations | Idempotent target-date jobs, a machine-timezone-validated 03:30 local macOS schedule (including Europe/Tallinn), data-arrival checks, and paired database/asset backups |
+There is no overall score, fitted machine-learning model, analyst target,
+numeric confidence, or estimated probability of gain. The methods are adapted
+from research ideas; they are not paper replications or proven profitable.
 
-## Interpretation rules
+## How it works
 
-1. A score or scenario is not a guarantee, calibrated probability, or trading
-   instruction.
-2. Short, medium, and long methods answer different questions. Their
-   cumulative returns have different horizons and must not be compared as if
-   they were votes on one outcome.
-3. Canonical 6m/12m and 3y/5y rows are advisory and cannot change
-   BUY/HOLD/AVOID, opportunity ranking or highlighting, allocation, or
-   decision hit rates.
-4. `default-v1` is a frozen legacy exception: it used a medium-weighted,
-   multi-horizon decision policy. Its historical medium/long rows are not
-   relabeled as the newer canonical advisory forecasts.
-5. `observed` universe membership and on-time issuance are different facts.
-   Both must qualify before a result can support an observed/live-skill claim.
-6. Missing, stale, incompatible, malformed, or weak evidence is shown as
-   unavailable or insufficient. StanStock does not turn it into zero.
-7. Twelve Data histories are split-adjusted price returns. Dividends are not
-   included, so results are not total returns.
+```text
+fixed core + owner-saved candidates + authorization
+  -> captured immutable intake
+  -> reuse qualified local history
+  -> bounded authorized acquisition only where needed
+  -> exact catalog identity and 757 common stock/SPY closes at target T
+  -> 6m momentum decision + 6m/12m/3y/5y FHS projections
+  -> one analysis + exactly five immutable prediction rows
+  -> shared fail-closed reader
+  -> authenticated Opportunities, stock detail, My List, history,
+     performance, status, and archived-method views
+  -> later exact-endpoint outcomes and separately labelled retrospective
+```
 
-## Start with synthetic data
+Authenticated GET requests read persisted evidence. They do not call a
+provider, calculate a new study, write evidence, or place an order.
 
-Docker Compose is the simplest supported local path:
+The candidate universe remains the curated 100-name core plus at most 20
+owner-saved candidates. SPY is a separate benchmark. A candidate enters
+analysis only after identity and history qualify.
+
+## Reading projections
+
+- **Lower** = p20.
+- **Median** = p50.
+- **Upper** = p80.
+- Lower-to-Upper contains 60% of the simulated **model distribution**.
+
+It is not demonstrated 60% market coverage, an 80% interval, gain odds,
+confidence, a worst-case range, or a fair value. Returns are cumulative,
+split-adjusted price returns excluding dividends.
+
+The central FHS model extrapolates trailing three-year mean log return. A
+same-shock zero-drift sensitivity shows dependence on that assumption. Long
+horizons can be dominated by historical drift and regime change.
+
+## Safe default
+
+`synthetic_demo` is deterministic, offline, and visibly synthetic:
 
 ```bash
 docker compose up --build
 ```
 
-For direct Python development:
+No live provider or cloud service is required. Do not put real credentials in
+commands, documentation, commits, screenshots, or issue/PR text.
 
-```bash
-uv sync --all-groups
-uv run python manage.py migrate
-printf 'Owner password: '
-read -rs STANSTOCK_OWNER_PASSWORD
-printf '\n'
-STANSTOCK_OWNER_USERNAME=local-owner \
-STANSTOCK_OWNER_PASSWORD="$STANSTOCK_OWNER_PASSWORD" \
-  uv run python manage.py bootstrap_owner
-unset STANSTOCK_OWNER_PASSWORD
-uv run python manage.py refresh_demo
-uv run python manage.py runserver
-```
+The optional live path is a bounded private US Twelve Data workflow. It stays
+disabled without a non-demo key, explicit internal-display/personal-use
+authorization, quota, identity, cutoff, and operational gates. Provider
+capability is not legal entitlement.
 
-The hidden `read` keeps the actual owner password out of shell history.
-Open <http://localhost:8000> and sign in with the configured owner. Do not
-place real credentials in commands, documentation, commits, or screenshots.
+## Who builds StanStock versus what runs
+
+Six reusable AI development/review roles help change the source:
+
+1. architect;
+2. simplifier;
+3. developer;
+4. research integrity;
+5. critic-tester; and
+6. final validator.
+
+They do not run inside StanStock, request market data at runtime, forecast,
+schedule jobs, or trade. The application is deterministic Django/Python.
+See [Testing and Review](Testing-and-Review) for the tiered sequence and the
+conductor's stall response.
 
 ## Wiki guide
 
 - [Getting Started and Using StanStock](Getting-Started-and-Using-StanStock)
 - [Architecture and Point-in-Time Integrity](Architecture-and-Point-in-Time-Integrity)
 - [Forecast Methods](Forecast-Methods)
+- [Archived Forecast Methods](Archived-Forecast-Methods)
 - [Providers and Operations](Providers-and-Operations)
 - [Testing and Review](Testing-and-Review)
 - [Limitations and References](Limitations-and-References)
 
-The repository remains the normative source for exact versioned behavior:
+The repository is normative after release:
 
-- [README](https://github.com/vasilyevstan/stanstock/blob/0b98e9af062cd7749f4d40e284c70330b9c1ff97/README.md)
-- [Architecture](https://github.com/vasilyevstan/stanstock/blob/0b98e9af062cd7749f4d40e284c70330b9c1ff97/docs/architecture.md)
-- [Methodology](https://github.com/vasilyevstan/stanstock/blob/0b98e9af062cd7749f4d40e284c70330b9c1ff97/docs/methodology.md)
-- [Point-in-time integrity](https://github.com/vasilyevstan/stanstock/blob/0b98e9af062cd7749f4d40e284c70330b9c1ff97/docs/point-in-time.md)
-- [Operations](https://github.com/vasilyevstan/stanstock/blob/0b98e9af062cd7749f4d40e284c70330b9c1ff97/docs/operations.md)
-- [Limitations](https://github.com/vasilyevstan/stanstock/blob/0b98e9af062cd7749f4d40e284c70330b9c1ff97/docs/limitations.md)
+- [README](https://github.com/vasilyevstan/stanstock/blob/main/README.md)
+- [Architecture](https://github.com/vasilyevstan/stanstock/blob/main/docs/architecture.md)
+- [Methodology](https://github.com/vasilyevstan/stanstock/blob/main/docs/methodology.md)
+- [Price research](https://github.com/vasilyevstan/stanstock/blob/main/docs/price-research.md)
+- [Point-in-time integrity](https://github.com/vasilyevstan/stanstock/blob/main/docs/point-in-time.md)
+- [Operations](https://github.com/vasilyevstan/stanstock/blob/main/docs/operations.md)
+- [Limitations](https://github.com/vasilyevstan/stanstock/blob/main/docs/limitations.md)

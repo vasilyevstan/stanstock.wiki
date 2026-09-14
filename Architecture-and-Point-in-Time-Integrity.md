@@ -1,5 +1,7 @@
 # Architecture and Point-in-Time Integrity
 
+> Product/release state: [Home](Home#release-status).
+
 StanStock is one Django modular monolith. Module boundaries protect evidence
 and ownership; they are not a pretext for distributed infrastructure.
 
@@ -84,10 +86,16 @@ grade stay visible.
 Short definitions for the terms used across this wiki. The exact contract
 lives in the repository documents linked at the bottom of this page.
 
-- **Target date / decision time** — the market date a result reasons about,
-  as if you were standing on that date.
+- **Target date** — the market session whose closing-price information the
+  result analyzes. It is not the wall-clock time the result was produced.
+- **Decision/source-availability boundary** — the recorded timestamp used to
+  select eligible source evidence. Observed issuance binds this to its
+  logical data cutoff; a research replay must preserve its separately
+  declared historical cutoff and later-vintage limitations.
 - **Data cutoff** — the latest information time allowed into that analysis.
-  Everything after it is physically excluded.
+  Later fact availability and later price rows cannot enter the historical
+  decision. Explicit current-vintage research may use a later-retrieved
+  price file, but never pretend that file was captured at the earlier time.
 - **Available at** — the earliest defensible time StanStock is allowed to use
   an observation (e.g. a filing becomes usable only after it was public).
 - **Retrieved at / generated at** — the real wall-clock times bytes were first
@@ -110,47 +118,69 @@ lives in the repository documents linked at the bottom of this page.
 - **Unavailable / insufficient evidence** — missing, stale, incompatible, or
   weak data is shown as unavailable or insufficient. It is never defaulted to
   zero or a success-shaped placeholder.
-- **Training grade versus observed outcome** — a method's training grade
-  describes how it fit historical cohorts in-sample; an observed outcome is a
-  separately matured result on real forward sessions. They answer different
-  questions and are labeled separately.
+- **Retrospective comparison versus observed outcome** — a comparison
+  reconstructs earlier forecasts under a declared historical-data protocol;
+  an observed outcome evaluates a separately issued on-time prediction on
+  later market sessions. Legacy empirical panels also carry their own
+  training-evidence grade. None of these labels makes the fixed-parameter
+  FHS operator a fitted model or proves forecasting skill.
 
 ## Data flow at a glance
 
-The runtime moves evidence in one direction, from a source to a rendered page.
-This diagram renders as plain text with no Mermaid or plugin dependency.
+The primary price-research product separates what the owner requests, what
+the sources prove, what the mathematics calculates, and what the page may
+display. The development/review agents are not runtime components.
+
+The implemented `STANSTOCK_RESEARCH_PRODUCT_ENABLED` setting defaults to
+`true`; demo mode remains offline and visibly synthetic. The flag is not
+provider authorization or proof of deployment. See [Home](Home#release-status)
+for actual release and activation status.
 
 ```text
-  Synthetic demo data ----+
-                          |
-  Gated live provider ----+--> Immutable raw asset / observation
-  (only when enabled)          (checksum, retrieved_at, available_at)
-                                        |
-                                        v
-                    Normalized vintages: price | SEC facts | FX
-                                        |
-                                        v
-                    As-of selection (available_at <= decision_time;
-                    price/fact rows physically clipped to target date)
-                                        |
-                                        v
-                    Analysis methods (deterministic rules:
-                    short decision + 6m/12m & 3y/5y advisory)
-                                        |
-                                        v
-                    Immutable predictions (append-only ledger;
-                    a correction is a new version, never an edit)
-                                        |
-                                        v
-                    Outcome lifecycle (separately mutable:
-                    unresolved -> matured | corporate_event)
-                                        |
-                                        v
-                    Reads: UI pages | /performance | simulation
+  Fixed 100 core + max 20 captured owner-saved + entitlement (SPY separate)
+                         |
+                         v
+  Captured intake (immutable request before provider work)
+                         |
+                         v
+  Verified local history ---- missing history only ----+
+                         |                             |
+                         |                   Gated, bounded acquisition
+                         |                   -> raw/normalized assets
+                         +-----------------------------+
+                         |
+                         v
+  Exact catalog identity + cutoff + 757 common stock/SPY closes
+                         |
+              +----------+----------+
+              v                     v
+       6m momentum suggestion   6m / 12m / 3y / 5y FHS projections
+              |                     |
+              +----------+----------+
+                         v
+  One analysis + five immutable predictions + calculation/output proof
+                         |
+                         v
+  Shared verified reader -> authenticated research pages
+                         |
+                         v
+  Later exact-endpoint outcomes and separately labelled comparisons
 ```
 
-Raw assets, normalized vintages, and predictions are append-only; only the
-outcome lifecycle is later updated in place, and only for its own prediction.
+The five predictions are one six-month **decision** and four **advisory**
+projections, including a separate six-month advisory. Different roles and
+methods must not be collapsed into one row. The decision has no price-range
+triplet; that does not make it an all-null, non-evaluable advisory.
+
+Demo uses the same calculation and persistence route with actual
+`synthetic_demo` identities and visible synthetic/research labels. It cannot
+be called observed. SEC facts remain available for archived fundamental
+methods, and FX for existing valuation/simulation paths; neither is an input
+to the new USD-only price operators.
+
+Raw assets, normalized vintages and predictions are append-only. The outcome
+lifecycle may later move its own prediction from unresolved to a terminal
+matured/corporate-event state.
 
 Provider access and web reads are different paths. Authenticated browsing
 never reaches a provider; live access happens only through enabled,
@@ -166,9 +196,18 @@ not an AI agent):
     -> append prediction -> evaluate outcomes -> portfolio snapshot
 
 Authenticated web read (browsing, My List, opportunities, portfolios):
-    request -> read already-persisted rows and assets -> render
+    request -> select active product/target/authorized cohort
+    -> verify registered manifest, source identity and physical bytes
+    -> render already-persisted calculations
     No provider fetch. No new analysis. No order. No mutation of evidence.
+    No Monte Carlo replay on a page request.
 ```
+
+Completed-target recovery uses its exact captured records and assets before
+credentials or new provider spending. Adding or removing a monitored name
+affects a subsequent intake, not old membership or a retry's captured
+request. An inadequate candidate remains visibly pending rather than being
+counted as analyzed.
 
 ## Evidence flow
 
@@ -283,7 +322,7 @@ a legal entitlement determination. Credentials are read from a secret-bearing
 environment or the current user's login Keychain and are never stored in
 application tables.
 
-For exact details, see the repository's
-[architecture](https://github.com/vasilyevstan/stanstock/blob/0b98e9af062cd7749f4d40e284c70330b9c1ff97/docs/architecture.md)
+For exact details after release, see the repository's
+[architecture](https://github.com/vasilyevstan/stanstock/blob/main/docs/architecture.md)
 and
-[point-in-time contract](https://github.com/vasilyevstan/stanstock/blob/0b98e9af062cd7749f4d40e284c70330b9c1ff97/docs/point-in-time.md).
+[point-in-time contract](https://github.com/vasilyevstan/stanstock/blob/main/docs/point-in-time.md).
