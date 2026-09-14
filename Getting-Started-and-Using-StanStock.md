@@ -59,7 +59,9 @@ readiness.
 
 | Page | Purpose |
 |---|---|
-| `/opportunities` | Primary current product list: suggestion, risk blockers, four projection horizons, and neutral price-band filters |
+| `/` | Opens Opportunities after sign-in in product mode |
+| `/opportunities` | Compare 20 stocks per page, with a selectable projection horizon and neutral price-band filters |
+| `/opportunities?price_band=under_10` | Dedicated Under-$10 research, directly available from navigation |
 | `/stocks/<listing-id>` | One listing's two methods, disagreement, evidence, source, timing, history, and archived versions |
 | `/my-list` | Owner-saved candidate requests and admission status |
 | `/performance` | Observed decision outcomes and advisory error diagnostics, separated from retrospective evidence |
@@ -71,6 +73,21 @@ readiness.
 
 Historical score-led records remain reachable as archives. They retain their
 old definitions and are not relabelled as the new product.
+
+## Where to start
+
+1. Open **Opportunities** to compare stocks. Search by symbol or company, then
+   choose a 6m, 12m, 3y, or 5y projection. Filters stay selected when paging.
+2. Choose **Under $10** directly from navigation or the price-band controls;
+   there is no need to scroll through the other stocks.
+3. Open a stock for all four horizons, its suggestion restrictions, and
+   detailed assumptions and source information.
+4. Use **My List** to add or remove saved stocks and see their data readiness.
+
+**Performance** separates recorded outcomes from historical reconstruction.
+**More** groups Market, prediction history, Simulations, data status, and
+methodology. Technical explanations are expandable; important restrictions,
+unavailable results, and adverse comparison summaries remain visible.
 
 ## Reading one result
 
@@ -117,6 +134,19 @@ Always inspect:
 A retrospective reconstruction, even with exact math, is not an observed
 historical forecast.
 
+Different unavailable states mean different things:
+
+| State | Meaning |
+|---|---|
+| No overall score | The active momentum method does not calculate a legacy score; this is not missing price history |
+| Forecast withheld | The method could not produce that projection; inspect its stated reason |
+| Not observed evidence | Research-grade, late, or synthetic records do not become observed forecasts by waiting |
+| Outcome pending | An eligible forecast still needs its horizon and usable outcome data to resolve |
+| Not evaluable | An all-null advisory projection cannot enter forecast-accuracy calculations |
+
+A HOLD suggestion can coexist with available projections. It may reflect a
+mixed momentum signal or an unmet BUY restriction, not missing forecasts.
+
 ## My List and admission
 
 My List records a private candidate request. Adding a known/catalog symbol:
@@ -137,6 +167,9 @@ rather than shrinking the recorded candidate denominator.
 
 ## Under $10
 
+Choose **Under $10** in navigation. The view uses the dated reference close
+from the verified research run, not a live quote or a broad cheap-stock scan.
+
 A qualified Under-$10 listing can receive the suggestion and all four
 projections. It always remains a speculative watch with **0% new allocation**:
 no BUY promotion, opportunity highlight, or new basket entry.
@@ -149,6 +182,11 @@ solvency, dilution safety, corporate-action status, or investment suitability.
 Portfolios are local research-accounting records, not brokerage accounts.
 Previews have no side effects; confirmation records local purchases from
 eligible persisted closes and sends no order.
+
+Legacy scored sample-basket and short-horizon satellite selectors cannot
+interpret the scoreless six-month momentum method. That method limitation is
+not a claim that every stock was assessed and found unsuitable. Existing
+holdings and the separate SPY/cash planning rules retain their own gates.
 
 Simulations persist complete inputs/results. Multi-currency work requires one
 base currency and dated point-in-time FX; missing, stale, or ambiguous rates
