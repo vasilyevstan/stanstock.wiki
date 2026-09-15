@@ -115,6 +115,10 @@ lives in the repository documents linked at the bottom of this page.
   qualitative statement about how much support the evidence gives. It is *not*
   a calibrated probability of a price move. When confidence or probability is
   unavailable it is shown in words, never as a misleading numeric zero.
+- **Model-estimated probabilities** — shares of deterministic simulated ending
+  returns in defined ranges, stored separately from the original predictions.
+  They are not validated real-world odds. Their own publication time limits
+  historical availability; a later summary is not an earlier forecast.
 - **Unavailable / insufficient evidence** — missing, stale, incompatible, or
   weak data is shown as unavailable or insufficient. It is never defaulted to
   zero or a success-shaped placeholder.
@@ -161,6 +165,9 @@ for actual release and activation status.
   One analysis + five immutable predictions + calculation/output proof
                          |
                          v
+  Separate same-path outcome-frequency report (when registered)
+                         |
+                         v
   Shared verified reader -> authenticated research pages
                          |
                          v
@@ -171,6 +178,17 @@ The five predictions are one six-month **decision** and four **advisory**
 projections, including a separate six-month advisory. Different roles and
 methods must not be collapsed into one row. The decision has no price-range
 triplet; that does not make it an all-null, non-evaluable advisory.
+
+The frequency report is an optional, independently verified, append-only
+`DataAsset`, not a sixth prediction. Missing or failed summary evidence has
+its own state and does not invalidate otherwise verified original
+projections. Its writer derives all counts internally; matching three
+quantiles alone cannot authenticate a distribution. Registration recovers
+committed reports before expensive replay, and offline semantic verification
+can re-derive them. Page requests only verify and read persisted evidence.
+Historical parent verification is unchanged; newer refreshes track summary
+derivation separately. A later manual reconstruction cannot pretend that a
+scheduled stage ran or that the summary existed at the original decision.
 
 Demo uses the same calculation and persistence route with actual
 `synthetic_demo` identities and visible synthetic/research labels. It cannot

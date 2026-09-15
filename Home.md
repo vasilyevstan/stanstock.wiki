@@ -27,9 +27,12 @@ The redesign answers two deliberately separate questions:
 | `us-relative-momentum-v1` | Has the stock moved positively or negatively relative to SPY over a 12–1 window? | One explainable six-month BUY / HOLD / AVOID research suggestion |
 | `us-price-fhs-v1` | What conditional price-return distribution follows if recent drift and filtered shocks continue? | Lower / Median / Upper at 6m, 12m, 3y, and 5y |
 
-There is no overall score, fitted machine-learning model, analyst target,
-numeric confidence, or estimated probability of gain. The methods are adapted
-from research ideas; they are not paper replications or proven profitable.
+There is no overall score, fitted machine-learning model, analyst target, or
+calibrated confidence. Model-estimated probabilities summarize the same
+simulation paths in a separate source-bound report, not validated real-world
+odds. Original prediction probability/confidence fields remain null. The
+methods are adapted from research ideas; they are not paper replications or
+proven profitable.
 
 ## How it works
 
@@ -41,6 +44,7 @@ fixed core + owner-saved candidates + authorization
   -> exact catalog identity and 757 common stock/SPY closes at target T
   -> 6m momentum decision + 6m/12m/3y/5y FHS projections
   -> one analysis + exactly five immutable prediction rows
+  -> separate offline same-path outcome summary, when registered
   -> shared fail-closed reader
   -> authenticated Opportunities, stock detail, My List, history,
      performance, status, and archived-method views
@@ -56,18 +60,29 @@ analysis only after identity and history qualify.
 
 ## Reading projections
 
+The main comparison shows **Loss**, **Flat to +20%**, and **Above +20%**
+model-estimated probabilities alongside **Median return**, for the selected
+horizon. These are **shares of model simulations; not validated real-world
+odds**. They describe cumulative ending-price returns from the dated reference
+close, excluding dividends, not annual returns or interim drawdowns.
+The detailed price range remains available:
+
 - **Lower** = p20.
 - **Median** = p50.
 - **Upper** = p80.
 - Lower-to-Upper contains 60% of the simulated **model distribution**.
 
-It is not demonstrated 60% market coverage, an 80% interval, gain odds,
+That interval is not demonstrated 60% market coverage, an 80% interval, gain odds,
 confidence, a worst-case range, or a fair value. Returns are cumulative,
 split-adjusted price returns excluding dividends.
 
 The central FHS model extrapolates trailing three-year mean log return. A
 same-shock zero-drift sensitivity shows dependence on that assumption. Long
 horizons can be dominated by historical drift and regime change.
+
+Missing summary evidence is distinct from a withheld projection. A later
+summary is an explicitly dated reconstruction and does not make the original
+prediction a historically published probability forecast.
 
 ## Safe default
 

@@ -12,8 +12,10 @@ not an LLM, fitted machine-learning system, or vote among many old methods.
 
 Published research motivates these choices. It does not prove this adapted
 single-stock policy is profitable or its projections accurate. There is no
-overall score, calibrated confidence percentage, or estimated probability
-of gain.
+overall score or calibrated confidence percentage. The probability-first
+display uses a separate report of model outcome frequencies; it is not
+validated real-world probability and does not populate the original
+prediction's probability/confidence fields.
 
 ## The six-month momentum suggestion
 
@@ -49,7 +51,41 @@ The horizon is the following **126 observed market sessions**, approximately
 six months. A research suggestion never places an order. Holdings may use
 read-only "review for sale/trim" wording without changing the ledger.
 
-## Why each projection has three numbers
+## Probabilities of outcome ranges
+
+The primary display counts the same 8,192 deterministic terminal paths in
+three disjoint ranges: **Loss** (`R < 0`), **Flat to +20%**
+(`0 <= R <= 0.20`), and **Above +20%** (`R > 0.20`). Zero and the +20%
+boundary belong to the middle range. `R` is cumulative split-adjusted price
+return over the selected horizon, excluding dividends.
+
+These are **model-estimated probabilities: shares of model simulations, not
+validated real-world odds**. They are not inferred from three quantiles.
+Classification uses terminal log returns and fixed `log1p` thresholds.
+All paths stay in the denominator; a nonfinite path withholds the affected
+summary instead of silently dropping it.
+
+Detail shows the nested event `R < -0.20`: finishing more than 20% down.
+This is not an intra-period drawdown probability or another category to add
+to the three exhaustive shares. Same-shock zero-drift counts expose
+dependence on the estimated historical drift, particularly at 3y and 5y.
+Fixed absolute return bands are not directly comparable across horizons as
+annual returns.
+
+Exact counts are immutable. Whole-percent labels use largest-remainder
+rounding; very small nonzero/near-all outcomes can use `<1%` or `>99%`.
+Plain integer labels total 100%, while symbolic bounds are not an exact
+arithmetic total. Zero/all simulated outcomes are not real-world guarantees.
+
+One separate report is derived internally from a verified immutable source
+run, with input, seed, listing, horizon, and projection identity bound to that
+run. It has its own actual publication time; a later reconstruction cannot
+appear in an earlier as-of view or inherit the prediction's on-time status.
+No forecast, suggestion, allocation rule, or historical prediction is
+rewritten to add the report. Missing summary evidence leaves an independently
+valid median and detailed range available.
+
+## Reading the detailed price range
 
 The three numbers are **quantiles of cumulative price returns**, not three
 probabilities:
@@ -158,7 +194,7 @@ at one target do not become many independent time observations.
 The report must show failed baseline comparisons and empty or insufficient
 long-horizon partitions. Calculable projections remain visible, with
 unestablished skill or worse-than-baseline results disclosed. Simulated
-path count never unlocks a gain probability.
+path count never establishes empirical gain odds or calibrated probability.
 
 The performance page also shows historical-anchor **numerical sensitivity**:
 available quantile comparisons, those exceeding the frozen tolerance when

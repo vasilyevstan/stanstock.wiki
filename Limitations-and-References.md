@@ -4,15 +4,24 @@
 
 ## Non-negotiable limitations
 
-### Not advice, probability, or demonstrated skill
+### Not advice, validated odds, or demonstrated skill
 
 StanStock is a transparent research and recordkeeping tool. BUY/HOLD/AVOID,
 quantiles, outcomes, retrospective reports, portfolios, backtests, and
 simulations are not broker instructions, guarantees, or proof of
 profitability.
 
-The active methods provide no calibrated confidence and no estimated
-probability of gain. Null means unavailable—not 0%.
+The active methods provide no calibrated confidence or validated real-world
+odds. Model-estimated probabilities are shares of fixed-model simulations,
+not a calibration result. Their original prediction probability/confidence
+fields remain null; unavailable never means zero.
+
+The three outcome buckets describe terminal cumulative price returns, not
+interim drawdowns or annual gains. A zero/all-path result is not evidence
+that a real-world event is impossible/certain. Simulated paths do not add
+independent market observations. A later-derived summary does not become an
+on-time historical probability forecast merely because its source prediction
+was issued on time.
 
 Lower/Median/Upper are model p20/p50/p80. Their span is central 60% simulated
 model mass, not demonstrated market coverage, a worst-case bound, or a fair

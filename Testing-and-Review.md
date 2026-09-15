@@ -42,6 +42,27 @@ independent multi-model clarity/privacy review before publication.
 - null score/confidence/probability fields; and
 - frozen old-method base/head differential reproduction.
 
+### Model-outcome summaries
+
+- three exhaustive terminal-return buckets and exact boundary ties;
+- nested ending-loss risk, distinct from interim drawdown;
+- deterministic counts from the same paths, never inferred from quantiles;
+- internal-only derivation and complete source/run/listing/horizon identity;
+- actual publication time and earlier as-of invisibility;
+- no inherited prediction on-time status;
+- exact counts, whole-percent rounding, and honest small/extreme labels;
+- absent/failed summary state without erasing a valid median/range;
+- same-quantile/different-count forgery detected by offline re-derivation;
+- one committed report under concurrent registration, plus recovery retry;
+- frozen original payloads and historical parent replay unchanged;
+- no calculation, write, credential resolution, or fetch on GET; and
+- native synthetic issuance-to-report-to-reader-to-rendered-summary coverage.
+
+Probabilities, median return, horizon links, and caveats must stay consistent
+across the product pages without sacrificing the compact mobile/desktop
+layout. Model shares are not numeric calibration evidence; no such metric is
+introduced by the display change.
+
 ### Risk and source provenance
 
 - source/catalog/security/date/currency failures close safely;

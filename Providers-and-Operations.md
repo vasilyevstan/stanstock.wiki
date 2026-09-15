@@ -142,6 +142,12 @@ and portfolio children. It verifies child identity, membership, manifests,
 physical checksums, calculation proof, and the exact one-analysis/five-row
 output. Parent success is not accepted from a status field alone.
 
+Refreshes created by the summary-enabled version additionally record a
+separate model-outcome summary child. Older recorded parents retain their
+original verification payload and do not imply a summary exists. Use
+[Model-outcome summary recovery](#model-outcome-summary-recovery) for the
+independent summary state or an explicit one-run reconstruction.
+
 ### Observed issuance
 
 Fresh scheduled observed work requires:
@@ -191,6 +197,29 @@ Operational verification uses:
 
 Ordinary HTTP GET performs no provider acquisition, calculation, replay, or
 registration.
+
+## Model-outcome summary recovery
+
+The probability-first view uses a separate source-bound report, not a new
+prediction or provider acquisition. With the application's private
+environment configured, one existing run can be processed explicitly:
+
+```bash
+uv run python manage.py derive_price_frequencies --run '<analysis-run-uuid>'
+uv run python manage.py derive_price_frequencies --run '<analysis-run-uuid>' --verify
+```
+
+Registration recovers an existing report before expensive replay, or
+internally derives one from the original registered sources.
+`--verify` re-derives and compares without writing. Neither operation
+fetches a provider, accepts supplied statistics, changes a prediction, or
+bulk-backfills history.
+
+An old source run can be complete while its probability summary is absent.
+Summary readiness is therefore reported separately. New refreshes have a
+separately retryable summary stage; old recorded parent verification remains
+unchanged. A later manual summary has its actual publication time and is
+labelled as a reconstruction, not as an earlier scheduled probability.
 
 ## Read-only retrospective replay
 

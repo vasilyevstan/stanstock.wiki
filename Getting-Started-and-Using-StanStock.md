@@ -60,10 +60,10 @@ readiness.
 | Page | Purpose |
 |---|---|
 | `/` | Opens Opportunities after sign-in in product mode |
-| `/opportunities` | Compare 20 stocks per page, with a selectable projection horizon and neutral price-band filters |
+| `/opportunities` | Compare 20 stocks per page using model-estimated probabilities and median return for a selected horizon |
 | `/opportunities?price_band=under_10` | Dedicated Under-$10 research, directly available from navigation |
 | `/stocks/<listing-id>` | One listing's two methods, disagreement, evidence, source, timing, history, and archived versions |
-| `/my-list` | Owner-saved candidate requests and admission status |
+| `/my-list` | Saved-stock readiness, admitted-stock summaries, and add/remove controls |
 | `/performance` | Observed decision outcomes and advisory error diagnostics, separated from retrospective evidence |
 | `/predictions` | Append-only decision/advisory history |
 | `/status` | Operational provider, job, asset, analysis, prediction, and outcome status |
@@ -109,14 +109,38 @@ must not be merged.
 
 A recommendation is research policy output, not a brokerage instruction.
 
-### Projection
+### Model-estimated probabilities
 
-Lower, Median, and Upper mean p20, p50, and p80 of the fixed-parameter FHS
-simulation. The central range is 60% model mass, not real-world coverage or
-confidence. Probability of gain is not estimated.
+The three outcomes describe the stock's **ending price return** over the
+selected horizon, measured from the dated reference close:
 
-Historical drift and zero-drift sensitivity use the same shocks. The
-difference shows assumption sensitivity, not two votes.
+| Outcome | Meaning |
+|---|---|
+| Loss | Ending below the reference price |
+| Flat to +20% | Ending unchanged or up by at most 20% |
+| Above +20% | Ending up by more than 20% |
+
+An **illustrative**, not actual, 12-month result might show **20% / 60% / 20%**
+and **Median return +8%**. The percentages describe the fraction of model
+simulations in each range, not how much the stock gains and not the chance of
+one exact price.
+
+**Shares of model simulations; not validated real-world odds.** The underlying
+three shares cover all paths and total 100%; whole-percent labels are rounded.
+Tiny nonzero shares can appear as `<1%`, and near-all shares as `>99%`.
+Exact counts are in details; zero/all sampled outcomes are not guarantees.
+
+The median remains the middle model outcome, not a mean or fair value.
+Details retain Lower/Median/Upper prices (p20/p50/p80), whose span contains
+60% of model mass, not proven real-world coverage. All returns are cumulative
+and exclude dividends; a five-year gain is not an annual gain. See
+[Forecast methods](Forecast-Methods#probabilities-of-outcome-ranges) for the
+nested ending-loss event, drift sensitivity, and complete definitions.
+
+Probabilities are recorded in a separate immutable report. A summary produced
+after its source issuance is labelled as a later reconstruction, never as
+something published earlier. Missing summary evidence does not erase a valid
+median/range, change a suggestion, or make a stock eligible for investment.
 
 ### Evidence labels
 
@@ -148,6 +172,10 @@ A HOLD suggestion can coexist with available projections. It may reflect a
 mixed momentum signal or an unmet BUY restriction, not missing forecasts.
 
 ## My List and admission
+
+For admitted saved stocks, choose a horizon to compare the same probabilities
+and median return used in Opportunities. Readiness and add/remove controls
+remain separate from those research summaries.
 
 My List records a private candidate request. Adding a known/catalog symbol:
 
