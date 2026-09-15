@@ -96,6 +96,20 @@ qualified registered history is recovered before provider enablement,
 credential resolution, or quota use. Missing candidates are bounded and keep
 explicit pending/rejected/insufficient states.
 
+Daily shortlist re-ranking is not automatic discovery of additional stocks.
+The current interface does not change the captured intake or mutate My List.
+
+The official [Market Movers endpoint](https://twelvedata.com/docs/llms/market-data/market-movers.md)
+requires Pro (individual) or Venture (business) and above, not Basic. It costs
+100 credits per request and returns at most 50 current-trading-day movers.
+Its price filter is a lower bound, not a general price-range or liquidity
+screen, and it has no historical target-date parameter.
+
+Other bounded intake designs need separate owner approval, source/rights
+review, captured target-safe evidence, and quota/recovery handling. The
+catalog alone supplies identities, not price or liquidity screening. No
+upgrade or new acquisition job is activated by the Opportunities layout.
+
 ## Manual research
 
 ```bash

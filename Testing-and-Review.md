@@ -1,7 +1,8 @@
 # Testing and Review
 
-> Product/release state: [Home](Home#release-status). This draft does not
-> claim integrated CI, private acceptance, a real study, or release approval.
+> Product/release state: [Home](Home#release-status). This page describes
+> acceptance requirements, not a claim of integrated CI, private acceptance,
+> a real study, or release approval for a particular revision.
 
 StanStock treats tests and review evidence as product evidence. Tests use
 synthetic fixtures only—never live providers, real credentials, or private
@@ -108,6 +109,24 @@ Adversarial cases include:
   labels.
 
 `/status` remains operational and does not duplicate forecast cards.
+
+Shortlist coverage exercises exact USD boundaries, invalid aliases,
+filter-scoped counts, deterministic momentum/ticker/permanent-ID ordering,
+and horizon/scenario changes that cannot change selection. A genuine
+producer/reader-qualified synthetic BUY and a realistic empty-BUY,
+empty-positive-Under-$10 state are separate required cases.
+
+Real Chromium at 375x812, 1280x900, and 1440x900 measures the first actual
+shortlist candidate after any empty sections, not just DOM or card counts.
+Keep at most twelve shortlist cards distinct from twenty full-list cards.
+Selected bands and later pages suppress the shortlists but retain the ranking
+definition. Domain counts and provider/simulation raisers cover the complete
+GET journey from its first request.
+
+Injected sessions or rendered HTML are layout evidence only. Authentication
+acceptance uses real rendered-form HTTP sign-in/sign-out and same-cookie
+stale-tab recovery; it must not manufacture an installed owner login by
+creating or resetting an account.
 
 ### Schedule and observed issuance
 

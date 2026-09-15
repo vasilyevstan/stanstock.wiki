@@ -60,7 +60,7 @@ readiness.
 | Page | Purpose |
 |---|---|
 | `/` | Opens Opportunities after sign-in in product mode |
-| `/opportunities` | Compare 20 stocks per page using model-estimated probabilities and median return for a selected horizon |
+| `/opportunities` | BUY-qualified and price-band shortlists, followed by 20 full comparison cards per page |
 | `/opportunities?price_band=under_10` | Dedicated Under-$10 research, directly available from navigation |
 | `/stocks/<listing-id>` | One listing's two methods, disagreement, evidence, source, timing, history, and archived versions |
 | `/my-list` | Saved-stock readiness, admitted-stock summaries, and add/remove controls |
@@ -88,6 +88,36 @@ old definitions and are not relabelled as the new product.
 **More** groups Market, prediction history, Simulations, data status, and
 methodology. Technical explanations are expandable; important restrictions,
 unavailable results, and adverse comparison summaries remain visible.
+
+### Opportunities sections
+
+The first page without a selected price band shows up to three candidates
+in each group: BUY-qualified research, Under-$10 positive-momentum speculative
+watch, $10-$50 positive momentum, and $50-$300 positive momentum. The full
+comparison follows and includes $300+ listings. A stock can appear in both a
+shortlist and the full comparison.
+
+Bands use the verified run's dated USD close, not a live quote. Their exact
+bounds are `0 < close < 10`, `10 <= close < 50`, `50 <= close < 300`, and
+`close >= 300`; the shared endpoints never belong to two bands.
+
+Shortlists rank the existing relative momentum, not model-simulation shares
+or projected gains. The ranking disclosure explains the prior-year window
+excluding the latest month; the six-month decision horizon is a future
+period. Full cards retain the selected horizon's median cumulative return
+and outcome shares.
+
+Search and advanced filters apply to both selections and counts. A selected
+price band or page 2+ hides every shortlist and shows only the focused full
+comparison, with the ranking definition still available. An empty BUY group
+does not mean forecasts are missing: inspect its recorded restrictions.
+Under $10 remains a speculative watch with 0% new allocation, including when
+its positive-momentum shortlist is empty.
+
+Each verified daily run can change these shortlists within the curated core
+and captured saved names. Automatic discovery of additional stocks is not
+enabled. Nominal price is not value, and BUY-qualified research is not a
+guaranteed gain or an instruction about an existing holding.
 
 ## Reading one result
 
