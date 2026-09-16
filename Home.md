@@ -122,8 +122,9 @@ Six reusable AI development/review roles help change the source:
 
 They do not run inside StanStock, request market data at runtime, forecast,
 schedule jobs, or trade. The application is deterministic Django/Python.
-See [Testing and Review](Testing-and-Review) for the tiered sequence and the
-conductor's stall response.
+See [Agent Team and Workflow](Agent-Team-and-Workflow) for each role's inputs,
+outputs, permissions, tiered handoffs, and the orchestrator's responsibilities.
+[Testing and Review](Testing-and-Review) describes the acceptance evidence.
 
 ## Wiki guide
 
@@ -132,6 +133,7 @@ conductor's stall response.
 - [Forecast Methods](Forecast-Methods)
 - [Archived Forecast Methods](Archived-Forecast-Methods)
 - [Providers and Operations](Providers-and-Operations)
+- [Agent Team and Workflow](Agent-Team-and-Workflow)
 - [Testing and Review](Testing-and-Review)
 - [Limitations and References](Limitations-and-References)
 

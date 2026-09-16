@@ -140,6 +140,14 @@ needs its own eligible point-in-time FX path. Missing, stale, late-published,
 or ambiguous rates fail. A basket needs one common inception date; unavailable
 holdings are not silently redistributed.
 
+### Cloud readiness
+
+There is no promise of free always-on hosting. GitHub workflow runners are
+temporary, and GitHub secrets are not a remotely readable application vault.
+The current Git-free image alone does not satisfy fresh observed issuance's
+clean-checkout requirement. Linux scheduling and cloud secret delivery remain
+unimplemented; see [cloud hosting and secret storage](Providers-and-Operations#cloud-hosting-and-secret-storage).
+
 ## Archived methods
 
 Old score, empirical-range, and SEC-backed methods retain their original

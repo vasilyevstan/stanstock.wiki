@@ -26,6 +26,10 @@ redesign.
 
 Documentation drafts need no application build, but they still need an
 independent multi-model clarity/privacy review before publication.
+Review new claims and the exact changed pages; retain accepted evidence for
+unchanged source instead of rerunning application acceptance for a Markdown
+edit. Required final-SHA CI still runs. Documentation publication does not
+require an application restart.
 
 ## Product tests
 
@@ -160,62 +164,19 @@ Manual daily and generic analyze remain research-only.
 - replay/source/report/registration provenance remains separate; and
 - synthetic results never become market skill.
 
-## Six reusable agents
+## Agent review and ownership
 
-The roles change and review source code. They never run inside the product,
-fetch market data at runtime, schedule jobs, make forecasts autonomously, or
-trade.
+The [Agent Team and Workflow guide](Agent-Team-and-Workflow) describes all six
+roles, their inputs/outputs and permissions, the tiered chains, and the
+orchestrator's responsibilities. These are development roles, not runtime
+forecasting, ingestion, scheduling, or trading services.
 
-| Role | Delivers | Hard boundary |
-|---|---|---|
-| Architect | Dependency-ordered contract at an exact revision | Read-only; material changes |
-| Simplifier | Three sealed independent passes plus same-revision synthesis | Read-only; removes scope without weakening accepted behavior |
-| Developer | Bounded implementation and focused tests | No git/deploy; cannot approve own work |
-| Research integrity | Provider, provenance, as-of, methodology, outcomes, simulation findings | Read-only; required for data/quant work |
-| Critic-tester | Adversarial security, UX, contracts, operations review and executed tests | Read-only; required for every change |
-| Final validator | Milestone/release acceptance from complete evidence | Read-only; cannot fill missing gates or override open findings from earlier gates |
-
-Tiered sequence:
-
-```text
-ordinary:
-  developer -> critic-tester
-
-data / quantitative:
-  developer -> research-integrity -> critic-tester
-
-material architecture/schema/security/methodology:
-  architect
-    -> three sealed simplifier passes + synthesis
-    -> developer
-    -> research-integrity
-    -> critic-tester
-    -> final-validator
-```
-
-There is no self-approval. A completed architect, simplifier, or developer
-turn is not release acceptance.
-
-## The conductor/orchestrator
-
-The conductor pins handoffs to exact base/head revisions, reads every result,
-returns findings to the role that owns the affected gate, and keeps the chain
-moving. It treats the following as actionable stalls:
-
-- completed/idle agent output not yet read;
-- no continuing tool progress;
-- the same unresolved finding recurring;
-- a stale worktree fingerprint;
-- pending CI/deployment evidence;
-- a dirty runtime approaching its scheduled refresh; or
-- an unavailable owner role.
-
-The conductor resumes the owner, supplies the missing evidence, falls back to
-direct work, or replaces the owner only when unavailable/failed. It does not
-silently wait or carry an unresolved finding into the next gate.
-
-Only the designated orchestrator/human performs git, PR, workflow, merge,
-release, and deployment actions. Human ownership remains final.
+There is no self-approval. Planning and specialist readiness do not authorize
+implementation; an implemented slice is not automatically a released or
+installed result. Corrections return to their owner, and evidence is bound to
+the exact candidate without repeating unchanged-source reviews unnecessarily.
+Only the designated human/orchestrator performs authorized Git and deployment
+operations.
 
 ## Release record
 

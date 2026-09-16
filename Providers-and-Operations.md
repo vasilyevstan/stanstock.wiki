@@ -72,6 +72,40 @@ audience mismatch, Basic extra-user violation, quota refusal, catalog/security
 ambiguity, checksum failure, future/malformed data, inadequate exact history,
 dirty observed checkout, or missed issuance deadline.
 
+### Cloud hosting and secret storage
+
+Cloud hosting is not supplied by GitHub Actions. Its
+[hosted runners](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners)
+are temporary workflow machines, not an always-on web server or durable
+database/asset store.
+[Standard runners are free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions),
+but that does not pay for a separate VM, managed host, or durable storage.
+
+An Actions secret is available to eligible workflows; it is not a value an
+arbitrary cloud application can retrieve on demand. A deployment still needs
+reviewed delivery to a private runtime secret source. Authorized workflows,
+people able to control them, and runtime administrators are part of the trust
+boundary, so "only the owner can access the key" is not an absolute guarantee.
+Never send the provider key to PR/test workflows, public artifacts, or logs.
+See [GitHub's secret documentation](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets).
+
+The current unattended path already disables Keychain; GitHub secret storage
+is not required merely to run without Keychain. The supported trigger is
+still the macOS LaunchAgent. No Linux timer or cloud secret-delivery workflow
+is implemented.
+
+The production image excludes `.git`, whereas fresh observed issuance
+verifies an actual clean checkout. Setting `STANSTOCK_CODE_REVISION` alone
+does not satisfy that check. A future cloud design must preserve independent
+revision proof, shared persistent state, one scheduler, provider rights,
+paired backups, and real installation acceptance. A SQLite installation also
+needs a validated migration to the production PostgreSQL profile.
+
+The [deployment guide](https://github.com/vasilyevstan/stanstock/blob/main/docs/deployment.md#cloud-readiness-and-credentials)
+explains the current boundary. Discussing a VM or moving a key is not
+authorization to provision, migrate credentials, or replace working local
+automation.
+
 ### Price and volume are different provenance claims
 
 The reviewed Twelve Data source establishes split-adjusted price history for
