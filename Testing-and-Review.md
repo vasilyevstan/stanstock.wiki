@@ -30,6 +30,9 @@ Review new claims and the exact changed pages; retain accepted evidence for
 unchanged source instead of rerunning application acceptance for a Markdown
 edit. Required final-SHA CI still runs. Documentation publication does not
 require an application restart.
+Publication privacy also covers commit author/committer metadata, newly
+reachable history, and the explicit destination ref. A safe page does not
+make an auto-detected local Git identity or an unrelated branch public-safe.
 
 ## Product tests
 
