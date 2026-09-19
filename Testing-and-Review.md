@@ -124,11 +124,19 @@ producer/reader-qualified synthetic BUY and a realistic empty-BUY,
 empty-positive-Under-$10 state are separate required cases.
 
 Real Chromium at 375x812, 1280x900, and 1440x900 measures the first actual
-shortlist candidate after any empty sections, not just DOM or card counts.
+comparison result in the initial viewport, not just headings or card counts.
+Retained shortlists follow the primary comparison and must not displace it.
 Keep at most twelve shortlist cards distinct from twenty full-list cards.
 Selected bands and later pages suppress the shortlists but retain the ranking
 definition. Domain counts and provider/simulation raisers cover the complete
 GET journey from its first request.
+
+The saved workspace also covers 320px wrapping, local and Linux/wider-font
+rendering, readable contrast, and populated, empty and unavailable portfolios.
+Prove that Holdings does not calculate the optional plan or hidden full
+activity series. Retired simulation/sample-creation POSTs reject before their
+workflows or writes; historical records and CLI behavior remain available.
+Fewer menus alone do not prove memory or latency savings.
 
 Injected sessions or rendered HTML are layout evidence only. Authentication
 acceptance uses real rendered-form HTTP sign-in/sign-out and same-cookie
@@ -166,6 +174,23 @@ Manual daily and generic analyze remain research-only.
 - registration calculates all selected members and rejects caller metrics;
 - replay/source/report/registration provenance remains separate; and
 - synthetic results never become market skill.
+
+## Synthetic-study boundaries
+
+Synthetic drift and candidate-policy studies establish implementation behavior,
+not empirical skill. Disconnected hypothetical payoff examples are not outcomes
+of their synthetic price patterns.
+
+Cold-start checks use a fresh interpreter and do not prewarm calendars. The
+candidate study's narrow installed-timezone resource exception must still
+reject application/private I/O, writes, path aliases and unexpected operations.
+Compare complete cold/warm bytes. Finite-input checks also exercise quotient
+underflow, accumulation overflow and fixed-decimal representability, preserving
+native controlled insufficiency rather than hiding it.
+
+The [repository test guidance](https://github.com/vasilyevstan/stanstock/blob/main/docs/testing.md#pure-synthetic-studies)
+names the existing tests and precise boundary. Preserve actual artifact
+execution identity when binding unchanged evidence to a later merge.
 
 ## Agent review and ownership
 

@@ -211,6 +211,11 @@ revision, changed files, findings, tests, and risks. Private source data,
 credentials, machine paths, and session artifacts never belong in public
 handoffs or the wiki.
 
+Reviewers must actually receive the complete matching contract. A sender's
+private alias or a peer conversation may not be accessible to another agent;
+a retrieval failure is not a completed review. Timings, test counts and model
+identity come from command/runtime evidence, not a model's self-description.
+
 Corrections return to the existing owner context. A role cannot approve its
 own implementation, and a later role cannot substitute for an earlier missing
 gate. Unread completed output, repeated findings, stale fingerprints, and
@@ -222,6 +227,11 @@ explicit binding to the final candidate. A new PR alone is not a reason to
 repeat a scientific review. Changed behavior requires the relevant new proof,
 and required exact-SHA CI still runs. Old test results must not be described
 as newly executed results.
+
+Research artifacts likewise retain their actual execution revision and bytes.
+A tree-identical squash merge binds the accepted evidence to released source;
+it does not turn an earlier study into a new execution. Synthetic-only
+acceptance does not unlock real-data publication or investment-list activation.
 
 Public wiki changes have their own independent multi-model accuracy,
 clarity, and privacy review. That is documentation review, not a new

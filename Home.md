@@ -12,8 +12,16 @@ archive. [The release record](https://github.com/vasilyevstan/stanstock/pull/53)
 contains the exact source revisions, independent reviews, CI and operational
 acceptance evidence.
 
-The later [Opportunities presentation record](https://github.com/vasilyevstan/stanstock/pull/57)
-covers the sectioned shortlists and their separate acceptance.
+The [focused workspace release](https://github.com/vasilyevstan/stanstock/pull/62)
+puts Opportunities, Market and saved Portfolios in the primary navigation,
+with the stock comparison before the retained secondary shortlists.
+[Runtime isolation](https://github.com/vasilyevstan/stanstock/pull/61) documents
+separating development from a clean native installation without moving data.
+
+The [drift-sensitivity study](https://github.com/vasilyevstan/stanstock/pull/60)
+and [candidate-policy study](https://github.com/vasilyevstan/stanstock/pull/63)
+are **synthetic-only research**. Neither changes the active forecasts or
+publishes new buy/sell lists. See [research-only studies](Forecast-Methods#research-only-studies).
 
 An existing installation does not upgrade automatically. Its code, database,
 asset storage, serving profile and scheduler must be aligned through the
@@ -61,8 +69,9 @@ The candidate universe remains the curated 100-name core plus at most 20
 owner-saved candidates. SPY is a separate benchmark. A candidate enters
 analysis only after identity and history qualify.
 
-Opportunities separates BUY-qualified research and positive-momentum price
-bands from the full stock comparison. Shortlists re-rank this verified cohort
+Opportunities leads with the paginated stock comparison; BUY-qualified
+research and positive-momentum price bands remain secondary shortlists.
+Shortlists re-rank this verified cohort
 after each new run; they do not automatically discover additional stocks or
 use simulation shares to choose a BUY. Empty groups preserve the evidence
 gates, including Under-$10's 0% new-allocation restriction.

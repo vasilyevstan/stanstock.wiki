@@ -60,15 +60,16 @@ readiness.
 | Page | Purpose |
 |---|---|
 | `/` | Opens Opportunities after sign-in in product mode |
-| `/opportunities` | BUY-qualified and price-band shortlists, followed by 20 full comparison cards per page |
-| `/opportunities?price_band=under_10` | Dedicated Under-$10 research, directly available from navigation |
+| `/opportunities` | Paginated stock comparison, with 20 entries per page and retained secondary shortlists |
+| `/opportunities?price_band=under_10` | Under-$10 research through the on-page price filter, not a top navigation item |
+| `/market` | Stored benchmark, breadth, sector and listing observations for the research cohort; access to Saved stocks |
 | `/stocks/<listing-id>` | One listing's two methods, disagreement, evidence, source, timing, history, and archived versions |
 | `/my-list` | Saved-stock readiness, admitted-stock summaries, and add/remove controls |
 | `/performance` | Observed decision outcomes and advisory error diagnostics, separated from retrospective evidence |
 | `/predictions` | Append-only decision/advisory history |
 | `/status` | Operational provider, job, asset, analysis, prediction, and outcome status |
-| `/portfolios` | Local research holdings, deposits, purchases, planning, and valuation |
-| `/simulations` | Deterministic historical accounting/backtests |
+| `/portfolios` | Saved portfolios first, with holdings, activity, on-demand planning and settings |
+| `/simulations` | Historical simulation records; new browser runs are retired |
 | `/methodology` | Concise in-app explanation and limitations |
 
 Historical score-led records remain reachable as archives. They retain their
@@ -78,23 +79,27 @@ old definitions and are not relabelled as the new product.
 
 1. Open **Opportunities** to compare stocks. Search by symbol or company, then
    choose a 6m, 12m, 3y, or 5y projection. Filters stay selected when paging.
-2. Choose **Under $10** directly from navigation or the price-band controls;
+2. Choose **Under $10** through the Opportunities price-band controls;
    there is no need to scroll through the other stocks.
 3. Open a stock for all four horizons, its suggestion restrictions, and
    detailed assumptions and source information.
-4. Use **My List** to add or remove saved stocks and see their data readiness.
+4. Open **Market**, then **Saved stocks**, to manage the existing My List
+   preferences and inspect data readiness.
 
-**Performance** separates recorded outcomes from historical reconstruction.
-**More** groups Market, prediction history, Simulations, data status, and
-methodology. Technical explanations are expandable; important restrictions,
-unavailable results, and adverse comparison summaries remain visible.
+The three primary destinations are **Opportunities, Market and Portfolios**;
+there is no More menu or separate Under-$10 navigation item. Research
+performance and prediction history are linked from Opportunities. Methodology
+and Data & updates are quieter utilities; Methodology links historical
+simulations. Technical detail can expand, but restrictions and unavailable or
+adverse results stay visible. Research performance is not portfolio return.
 
 ### Opportunities sections
 
-The first page without a selected price band shows up to three candidates
+The comparison comes first. A secondary section on the first page without a
+selected price band shows up to three candidates
 in each group: BUY-qualified research, Under-$10 positive-momentum speculative
-watch, $10-$50 positive momentum, and $50-$300 positive momentum. The full
-comparison follows and includes $300+ listings. A stock can appear in both a
+watch, $10-$50 positive momentum, and $50-$300 positive momentum. The
+comparison includes $300+ listings. A stock can appear in both a
 shortlist and the full comparison.
 
 Bands use the verified run's dated USD close, not a live quote. Their exact
@@ -118,6 +123,10 @@ Each verified daily run can change these shortlists within the curated core
 and captured saved names. Automatic discovery of additional stocks is not
 enabled. Nominal price is not value, and BUY-qualified research is not a
 guaranteed gain or an instruction about an existing holding.
+
+These are the retained momentum shortlists, not the proposed five-stock
+buy/sell feature. The new candidate-policy module remains
+[synthetic research only](Forecast-Methods#research-only-studies).
 
 ## Reading one result
 
@@ -225,7 +234,7 @@ rather than shrinking the recorded candidate denominator.
 
 ## Under $10
 
-Choose **Under $10** in navigation. The view uses the dated reference close
+Choose **Under $10** in the Opportunities price filter. The view uses the dated reference close
 from the verified research run, not a live quote or a broad cheap-stock scan.
 
 A qualified Under-$10 listing can receive the suggestion and all four
@@ -240,6 +249,17 @@ solvency, dilution safety, corporate-action status, or investment suitability.
 Portfolios are local research-accounting records, not brokerage accounts.
 Previews have no side effects; confirmation records local purchases from
 eligible persisted closes and sends no order.
+
+Saved records precede creation forms. Portfolio detail starts with
+**Holdings**; **Activity**, **Plan** and **Settings** are separate sections.
+Only an explicit eligible Plan request calculates the allocation preview;
+confirmation independently recomputes the plan under the existing protections.
+Visiting Holdings does not prepare a hidden full activity series.
+
+New standalone simulation runs and generated sample portfolios are retired
+from the browser. Existing records, historical simulation pages, ordinary
+manual portfolio creation, and the underlying CLI/research engines remain.
+Removing creation controls does not delete saved data.
 
 Legacy scored sample-basket and short-horizon satellite selectors cannot
 interpret the scoreless six-month momentum method. That method limitation is

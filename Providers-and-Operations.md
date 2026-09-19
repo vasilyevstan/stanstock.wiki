@@ -164,6 +164,32 @@ default scoring configuration, and `code_revision()` (including its
 `"working-tree"` fallback), and explicitly uses `issued_on_time=False`. No
 provider/config/benchmark/revision option can turn it into observed issuance.
 
+## Isolated native runtime
+
+A working web server does not prove that scheduled research is current.
+Development edits can trip the clean-revision guard while HTTP remains healthy.
+Keep the native web process and its single refresh scheduler in a dedicated
+clean clone, separate from development, pinned to a reviewed revision with its
+own lockfile-synchronized environment. Do not weaken the guard or automatically
+pull development changes into the running installation.
+
+Source isolation must preserve the existing database, assets, backup location,
+private environment, settings and provider/profile bindings. Establish those
+identities before opening a candidate database or creating an asset store.
+An old release-verification snapshot is historical evidence, not a durable
+server launcher or permission to restore older data.
+
+The [canonical cutover and rollback procedure](https://github.com/vasilyevstan/stanstock/blob/main/docs/operations.md#isolated-local-runtime)
+requires a usable fallback, paired backup, canonical fencing and actual
+quiescence. Verify the native process and loaded scheduler plus same-data,
+same-cutoff reader behavior. A new withheld result where the baseline was
+available is a regression; HTTP 200 is not enough. Rollback changes source and
+process bindings against the same current data.
+
+This reduces one failure class, not provider outages, host sleep or every dirty
+checkout. It adds no recurring monitor, alert or automatic repair. Diagnose
+the recorded failed stage rather than assume a provider quota error.
+
 ## Schedule
 
 The reviewed macOS LaunchAgent runs at **03:30 Europe/Tallinn local time,

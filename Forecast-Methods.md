@@ -156,7 +156,8 @@ unrepresentable horizon triplet is withheld as a whole, not clipped.
 
 The projection extrapolates the stock's **trailing three-year mean log
 return**. Long horizons amplify estimation error, regime change, corporate
-events and survivorship bias. Parameter uncertainty is not integrated.
+events and survivorship bias. Parameter uncertainty is not integrated into the
+active forecast.
 These are conditional projections, not fundamental fair values or reliable
 expected-return estimates.
 
@@ -168,6 +169,41 @@ median.
 Momentum and projected median can disagree because they measure different
 quantities. The application should explain that disagreement rather than
 blend it into an artificial consensus.
+
+## Research-only studies
+
+Two released, unwired studies explore alternatives without changing the active
+methods or the running application:
+
+| Study | What it demonstrates | What it does not establish |
+|---|---|---|
+| Drift sensitivity | Historical and zero-log-drift controls versus plug-in half-drift and one persistent per-path drift-uncertainty draw | An optimal shrinkage weight, calibrated uncertainty or better forecasts |
+| Candidate policy | Separate continuation, positive-trend pullback and deep-reversal assessments, plus independent deterioration review on six fixed synthetic histories | Profitable stock selection, a pooled ranking or live five-stock buy/sell lists |
+
+The drift study uses fixed illustrative assumptions `m = mu / 2` and
+`u2 = v / (2 * 756)`. Shrinkage moderates negative as well as positive drift;
+it is not automatically a safer or more accurate prediction. No fading or
+regime model is implemented. Historical-drift and zero-drift displays are
+sensitivities, not uncertainty bounds.
+
+The candidate study retains independent source, liquidity and risk gates.
+Its frozen momentum recommendation is a labelled comparison, not an entry
+veto that would exclude the negative-trend hypothesis. Missing liquidity or
+failure to qualify for entry is not a sell signal. Separate hypothetical
+cash-versus-hold payoff examples include foregone upside; they are not observed
+outcomes of the pattern cases or a performance score.
+
+Neither synthetic correctness nor agreement among reviewers supplies market
+confirmation. Compatible live-volume provenance, adequate independent
+confirmation and a complete outcome protocol remain unresolved prerequisites.
+New tickers, overlapping observations or renamed holdouts do not make exposed
+outcomes untouched. Any real-data study, publication, combined selector, UI or
+activation remains separately gated; no experimental investment list is
+enabled by these studies.
+
+See the repository's [drift study](https://github.com/vasilyevstan/stanstock/blob/main/docs/price-research.md#synthetic-drift-and-parameter-uncertainty-research)
+and [candidate-policy reference](https://github.com/vasilyevstan/stanstock/blob/main/docs/price-research.md#synthetic-candidate-policy-research)
+for their exact scope.
 
 ## What establishes predictive evidence
 
