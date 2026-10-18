@@ -252,6 +252,88 @@ registration availability remain separate. Immutable observed predictions
 accumulate separate forward evidence, with each issuance proving its own
 deadline.
 
+## Forward checkpoint and paper policy
+
+The checkpoint does not retune momentum, historical drift, thresholds or
+allocation from a short, immature observation period. Calculation correctness
+is separate from accuracy, calibration and profitable investment performance.
+
+### Declaration-gated forward scorecard
+
+`forward-forecast-scorecard-v1` requires an explicit, immutable, owner-scoped
+protocol declaration before any matured loss is read; releasing or installing
+the code does not make that declaration. A declaration made after a
+forecast's issuance but before its maturity is labelled as such; it is not
+pre-issuance preregistration. Outcomes already mature when declared cannot
+become forward evidence.
+
+The scorecard verifies the complete authorized source history and selects the
+earliest reportable observation before considering outcome status. Methods,
+configurations, providers, source grades, decision/advisory roles and horizons
+remain separate. BUY and AVOID success are reported separately; HOLD has no
+success metric. All-null advisory forecasts are non-evaluable, not pending
+forecasts or zero-return outcomes.
+
+Losses are averaged within target cohorts and then equally across cohorts.
+Native and paired zero-log-drift comparisons have their own support. One
+non-overlapping selection governs effective cohort counts, listing floors and
+calendar span; many overlapping daily rows do not create independent trials.
+Metrics remain withheld below the declared support floors. With no mature
+outcomes they are null and the conclusion is **unmatured; skill not established**.
+No probability calibration, alpha or profitability is inferred.
+
+The performance page still physically verifies every selected historical run,
+but builds full cards and simulation-frequency disclosure only for the current run.
+Proofs are not cached across requests. Corrupt historical evidence withholds
+complete reporting rather than silently shrinking its scope.
+
+### Versioned simulation accounting
+
+New simulation workflows explicitly select `simulation-accounting-v2`.
+An absent accounting marker preserves v1, including its exact historical
+results; an unknown version rejects. Existing runs are never rewritten.
+
+V2 pairs portfolio and benchmark returns only when both adjacent session
+endpoints match. Benchmark gaps cannot turn a multi-session return into a
+one-session comparison. Boundary gaps withhold full-period comparisons; an
+interior gap can leave endpoint totals available while withholding benchmark
+path drawdown. Portfolio drawdown includes pre-trade capital, so inception
+costs count as a loss. Legacy detail pages disclose the two old limitations.
+
+Both v2 loading and detail rendering recheck registered result/input checksums
+and their bound definition/snapshot identities. Invalid evidence withholds
+financial output. V2 detail-page execution labels come from the frozen
+configuration, not a later mutable parent edit.
+
+### Separate notional paper policy
+
+`current-method-paper-6m-v1` uses a hypothetical USD 100,000: 70% SPY and a
+30% stock sleeve equally divided among all qualifying current six-month BUYs.
+The weights are fixed policy assumptions, not empirically optimal allocations.
+Native risk, compatible-volume and Under-$10 restrictions remain mandatory.
+A valid empty BUY set leaves the sleeve in cash; missing evidence withholds
+the plan instead of masquerading as an empty set.
+
+Activation is explicit and one-shot per owner/version, after protocol
+declaration. The first hypothetical execution is the XNYS close strictly
+after activation's New York calendar date. Quantities stay fixed for 126
+sessions, with 10 bps transaction cost plus 5 bps slippage. There are no
+contributions, rebalancing, invented terminal liquidation, dividends or cash
+yield. The descriptive SPY-only comparison uses the same notional, calendar,
+inception and cost/price-return basis.
+
+Preview writes nothing. Activation, execution and measurements are append-only
+research assets, not personal holdings, deposits, purchases or orders.
+**Capture is manual, not scheduled by price refresh:** each session must be
+captured after its close and before the next open. A missed window cannot be
+backfilled into an observed complete path. Do not consume the one-shot
+activation without an actual capture arrangement.
+
+Run these tools from a clean reviewed Git checkout and the approved owner
+environment; an image without `.git` cannot establish their required execution
+revision. See [the command procedure](https://github.com/vasilyevstan/stanstock/blob/main/docs/operations.md#forward-scorecard-and-paper-research).
+They neither change personal portfolios nor activate the separate drift study.
+
 ## Under-$10 research and old methods
 
 A qualified monitored Under-$10 stock can receive momentum research and

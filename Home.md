@@ -18,6 +18,13 @@ with the stock comparison before the retained secondary shortlists.
 [Runtime isolation](https://github.com/vasilyevstan/stanstock/pull/61) documents
 separating development from a clean native installation without moving data.
 
+The [checkpoint improvements](https://github.com/vasilyevstan/stanstock/pull/82)
+add fully verified, narrower performance reads, versioned simulation-accounting
+corrections, a declaration-gated forward scorecard and a separate notional paper policy.
+Frozen forecasts and personal portfolios are unchanged. Installing the code
+does not automatically declare a protocol or start the one-shot paper experiment.
+See [the forward checkpoint](Forecast-Methods#forward-checkpoint-and-paper-policy).
+
 The [drift-sensitivity study](https://github.com/vasilyevstan/stanstock/pull/60)
 and [candidate-policy study](https://github.com/vasilyevstan/stanstock/pull/63)
 are **synthetic-only research**. Neither changes the active forecasts or
