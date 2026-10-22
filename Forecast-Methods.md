@@ -2,7 +2,7 @@
 
 > Product/release state: [Home](Home#release-status).
 
-The replacement `research-product-v1` uses **two mathematical operators**,
+The default `research-product-v1` uses **two mathematical operators**,
 not an LLM, fitted machine-learning system, or vote among many old methods.
 
 | Operator | Question it answers | Output |
@@ -50,6 +50,32 @@ signal. A failed advisory projection does not determine the suggestion.
 The horizon is the following **126 observed market sessions**, approximately
 six months. A research suggestion never places an order. Holdings may use
 read-only "review for sale/trim" wording without changing the ledger.
+
+### Separately versioned liquidity eligibility
+
+`research-product-v2` and `us-relative-momentum-v2` introduce a narrower
+liquidity-evidence contract, not a new price-forecast algorithm or an
+investment approval. V1 remains the default and retains its exact historical
+configuration, reasons and successful or withheld outputs.
+
+The metric is the 20-session mean of **closing price times share volume**:
+an activity proxy, not actual transaction-dollar turnover or the Amihud
+illiquidity measure. The v2 gate requires exact close-and-volume agreement
+between same-batch `none` and `splits` observations over the required sessions.
+A separate NVDA known-split control checks that adjustment modes were actually
+applied. This bounded control is not universal certification of provider
+volume semantics. Missing, incompatible or unrepresentable evidence withholds
+BUY; a measured zero remains zero, not missing liquidity.
+
+The purpose-qualified liquidity assets never become forecast prices, current
+market state or paper marks. Momentum, volatility, drawdown and FHS still use
+split-adjusted stock/SPY histories. The frozen FHS input and seed policy are
+explicitly v1; the forecast is calculated once before composing the v2
+eligibility result. All other gates, including Under-$10 allocation limits,
+remain in force. Correct source evidence can still produce no BUYs.
+
+Selecting a new version does not rewrite old predictions, retarget old studies
+or activate paper. See the [versioned source and method reference](https://github.com/vasilyevstan/stanstock/blob/main/docs/price-research.md).
 
 ## Probabilities of outcome ranges
 
@@ -112,10 +138,13 @@ Each stock and SPY require **757 consecutive common exchange-session
 closes**, ending exactly at the target. This gives 756 daily log returns,
 about three years. Missing sessions and invalid prices are not interpolated.
 Volumes are optional for projections but required for Buy liquidity. The
-currently documented Twelve Data source proves split-adjusted prices but not
+v1 Twelve Data source proves split-adjusted prices but not
 compatible split-adjusted volume. StanStock does not infer that compatibility:
 the direction and projections can calculate while turnover remains
 unavailable and a positive direction stays Hold.
+
+The separate v2 eligibility lane above does not change this frozen v1 source
+contract or make compatible volume a forecast input.
 
 For daily log returns `r`, use their arithmetic mean `mu` and population
 variance `v`. Start `q[1] = v`:
@@ -252,6 +281,23 @@ registration availability remain separate. Immutable observed predictions
 accumulate separate forward evidence, with each issuance proving its own
 deadline.
 
+### What the retained-data checkpoint actually showed
+
+An unchanged, read-only diagnostic used the retained 105-listing source.
+Its final-holdout support was only **three six-month target cohorts and one
+twelve-month cohort**, not hundreds of independent market trials. No eligible
+three- or five-year empirical anchors were available. FHS was worse than the
+zero-log-drift Gaussian on both median-forecast MAE and interval score at the
+two supported horizons.
+
+This is current-universe/current-vintage reconstruction, not observed skill or
+a pristine untouched holdout. Positive, negative and mixed direction groups
+all occur in each six-month cohort; pooled direction totals do not establish
+their cohort placement. Direction-correct negatives and successful AVOIDs
+have different definitions. No tuning, method promotion, activation or report
+registration followed; the private diagnostic was not silently published to
+the performance page.
+
 ## Forward checkpoint and paper policy
 
 The checkpoint does not retune momentum, historical drift, thresholds or
@@ -282,6 +328,12 @@ Metrics remain withheld below the declared support floors. With no mature
 outcomes they are null and the conclusion is **unmatured; skill not established**.
 No probability calibration, alpha or profitability is inferred.
 
+The v2 eligibility path has a separate `forward-forecast-scorecard-v2`
+declaration. It must precede new v2 acquisition and issuance; its first
+eligible target close is strictly after the actual declaration. It neither
+resets nor backdates v1, and its observations keep their own method,
+configuration, provider and evidence-role identity.
+
 The performance page still physically verifies every selected historical run,
 but builds full cards and simulation-frequency disclosure only for the current run.
 Proofs are not cached across requests. Corrupt historical evidence withholds
@@ -305,7 +357,7 @@ and their bound definition/snapshot identities. Invalid evidence withholds
 financial output. V2 detail-page execution labels come from the frozen
 configuration, not a later mutable parent edit.
 
-### Separate notional paper policy
+### Separate notional paper policy v1
 
 `current-method-paper-6m-v1` uses a hypothetical USD 100,000: 70% SPY and a
 30% stock sleeve equally divided among all qualifying current six-month BUYs.
@@ -333,6 +385,33 @@ Run these tools from a clean reviewed Git checkout and the approved owner
 environment; an image without `.git` cannot establish their required execution
 revision. See [the command procedure](https://github.com/vasilyevstan/stanstock/blob/main/docs/operations.md#forward-scorecard-and-paper-research).
 They neither change personal portfolios nor activate the separate drift study.
+
+### Paper v2: terminal evidence and complete-path risk
+
+`current-method-paper-6m-v2` is a separate paper policy, not the liquidity
+product v2. It remains bound to the original source-v1 decision contract.
+The USD 100,000 research notional, 70/30 weights, fixed quantities,
+126-session holding period and stated costs remain assumptions, not optimized
+allocations. Future adoption of current research v2 does not silently change
+that source identity.
+
+Timely entry and terminal captures, the exact calendar and adequate
+share-basis/source evidence can support terminal returns even when an
+intermediate capture was missed. Drawdown, volatility and Sharpe still require
+the complete prospective path; no missing path is invented or backfilled as
+observed. Corrupt present evidence is an integrity error, not an absent
+capture. An interim mark is never labelled a matured terminal result.
+
+Attribution separates the whole policy, the stock-and-cash sleeve and the
+same-dollar SPY comparison, including entry costs and fixed execution
+rounding. The account-minus-full-SPY result reconciles to the sleeve minus
+its 30% share of full-SPY value. An empty sleeve measures cash exposure, not
+stock-selection skill.
+
+The optional native refresh capture is separately namespaced and **off by
+default**. Neither releasing the code nor opting into capture activates a
+policy. Paper activation, an actual capture arrangement, and the separate
+prospective FHS study remain distinct operator decisions.
 
 ## Under-$10 research and old methods
 

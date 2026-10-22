@@ -24,6 +24,18 @@ separately with non-secret test values. Validation binds to the exact final
 revision. A copied test count from an earlier release proves nothing about the
 redesign.
 
+CI keeps complete core, price-product and price-study partitions, actual
+PostgreSQL execution, and required quality/container jobs. The core partition
+has a finite 240-minute budget; price-product and price-study each have 40
+minutes, and PostgreSQL has 15. A larger deadline does not waive exact-SHA
+success, skip assertions or turn an unfinished run into a pass.
+
+PostgreSQL migration, direct-SQL parent/role/chronology protection, immutable
+rows and independent-session publication races require actual PostgreSQL
+execution. SQLite success, generated SQL and collected test names are not
+substitutes. New version-specific cases must be included in the existing
+vendor CI selection rather than inferred from an older green job.
+
 Documentation drafts need no application build, but they still need an
 independent multi-model clarity/privacy review before publication.
 Review new claims and the exact changed pages; retain accepted evidence for
@@ -49,6 +61,13 @@ make an auto-detected local Git identity or an unrelated branch public-safe.
 - one 6m decision and four 6m/12m/3y/5y advisories kept separate;
 - null score/confidence/probability fields; and
 - frozen old-method base/head differential reproduction.
+
+V2 eligibility additionally covers exact provider decimal-close/integer-volume
+parity, float-equal last-digit mismatches, failed/ignored/truncated mode
+controls, measured zero versus missing activity, finite arithmetic and purpose
+isolation. Reproduce complete v1 successful and withheld payloads through the
+final transitive source graph, including real retained-frequency recovery,
+scheduled parents, declarations and demo defaults.
 
 ### Model-outcome summaries
 
@@ -117,6 +136,13 @@ Adversarial cases include:
 
 `/status` remains operational and does not duplicate forecast cards.
 
+Consumer classification must follow the recorded product version even when
+the current selector names another version. A real persisted v2 BUY held in
+a personal portfolio must use the scoreless momentum notice, not repeat a raw
+action or render `BUY None/100` as a legacy score. Exercise the scoped holdings
+research cell with both selectors and preserve GET row counts and zero
+provider, credential and simulation calls.
+
 Shortlist coverage exercises exact USD boundaries, invalid aliases,
 filter-scoped counts, deterministic momentum/ticker/permanent-ID ordering,
 and horizon/scenario changes that cannot change selection. A genuine
@@ -138,10 +164,34 @@ activity series. Retired simulation/sample-creation POSTs reject before their
 workflows or writes; historical records and CLI behavior remain available.
 Fewer menus alone do not prove memory or latency savings.
 
-Injected sessions or rendered HTML are layout evidence only. Authentication
-acceptance uses real rendered-form HTTP sign-in/sign-out and same-cookie
-stale-tab recovery; it must not manufacture an installed owner login by
-creating or resetting an account.
+Rendered HTML alone is layout evidence, not a login journey. A bounded standard
+operator-issued session for an existing authorized owner can establish actual
+authenticated HTTP, data preservation and performance; it does not prove
+credential sign-in, CSRF or stale-tab recovery. Claim the rendered-form
+sign-in/sign-out journey only when executed. Never create or reset an account
+to manufacture installed sign-in evidence or add a human-session-origin gate
+to the separate authenticated reporting acceptance.
+
+Full-report performance acceptance measures the actual installed authenticated
+HTTP response in a fresh process and on repeat, each strictly below 30 seconds.
+Include every authorized historical run and applicable registered child,
+physical raw/normalized/calculation evidence, aggregation and rendering.
+Reader traces, work counts and synthetic timings do not replace this
+measurement. Do not satisfy it through truncation, an asynchronous overview,
+persistent proof caches or hidden withholding.
+
+Growing-history controls can miss shifted, fixed-length, oldest-first windows:
+a leading miss can hide later useful matches. Cover rolling windows, changed
+leading rows, failures and genuine zero-overlap controls. Count useful native
+row reuse and bounded memory before claiming savings or starting another long
+CI cycle; a faster unchanged run does not establish a runtime cause.
+
+Preserve failed installed timings even after a source-only screen passes.
+Restore a verified listener promptly after stopping the old one. On failed
+acceptance, restore prior committed source on the same current data, preserve
+compatible guards, and complete exact session/fence cleanup. The
+[dated installed checkpoint](Providers-and-Operations#october-22-installed-checkpoint)
+records actual acceptance, separately from these requirements.
 
 ### Schedule and observed issuance
 
@@ -157,6 +207,18 @@ creating or resetting an account.
 - completed work recovers without credentials or fetch.
 
 Manual daily and generic analyze remain research-only.
+
+Fresh selected-v2 scheduling must honor a disabled product profile before
+new evidence, credential resolution or quota use. Completed output and a valid
+closed batch must still recover while disabled, preserving original identity
+and using no additional fetches or credits. An early disabled return that
+breaks those recovery paths is not a safe fix.
+
+Paper-v2 tests distinguish timely terminal evidence from complete-path risk,
+exercise all 127 entry-through-terminal captures and missing/late/corrupt
+evidence, and reconcile stock/cash/SPY attribution. Capture recovery and
+concurrent publication use real immutable persistence; GETs do not activate a
+policy or write personal holdings or orders.
 
 ### Retrospective
 

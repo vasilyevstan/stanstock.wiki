@@ -7,6 +7,38 @@ every live source is separately gated. The main app's research-product feature
 setting defaults on (`STANSTOCK_RESEARCH_PRODUCT_ENABLED=true`), but that does
 not enable a provider or create observed evidence.
 
+The current-product version selector defaults to `research-product-v1`.
+An explicitly selected v2 requires its reviewed source, configuration,
+declaration and correctness gates. Source-code availability does not change
+an installed profile, consume a paper activation or establish live coverage.
+
+## October 22 installed checkpoint
+
+The [versioned decision-support work](https://github.com/vasilyevstan/stanstock/pull/84),
+[finite CI-budget correction](https://github.com/vasilyevstan/stanstock/pull/85)
+and [complete-report row-reuse repair](https://github.com/vasilyevstan/stanstock/pull/86)
+are merged. The reviewed main revision
+`2b334486ff9fe43436666b4a006e796ee2d1b8eb` is installed in the existing
+native profile; its exact-main CI passed all six jobs.
+
+Actual complete authenticated HTTP acceptance measured **25.988 seconds fresh
+and 25.455 seconds repeat**, each strictly below 30 seconds, with all **29**
+then-eligible historical runs and independently checked canonical counts.
+These are dated measurements, not a fixed future denominator, constant-latency
+promise or source-screen substitute. The earlier installed repeat failure
+remains recorded in the linked release history.
+
+Current and historical reader fields, all 32 domain-model hashes, physical
+assets, permanent identities, owner and unrelated sessions were preserved.
+The current paired backup passed restored-copy integrity, foreign-key and
+model-hash checks; no older database was restored. The exact validation session
+was removed, both canonical locks were verified free, and the loaded scheduler
+definition, arguments and wrapper were preserved. Authentication used a bounded
+operator-issued session, not a credential sign-in journey.
+
+V1 remains selected. No v2 declaration/adoption, paper or study activation,
+capture schedule, provider expansion or personal-portfolio change followed.
+
 ## Provider boundary
 
 | Source | Verdict | Boundary |
@@ -115,6 +147,20 @@ prove that volume is adjusted on a compatible split basis.
 StanStock does not infer that compatibility. Direction, volatility, drawdown,
 and projections may calculate while turnover remains unavailable. In that
 case a positive direction stays HOLD instead of becoming BUY.
+
+The separately versioned v2 lane admits only purpose-qualified matched-mode
+activity evidence. A fresh same-batch NVDA split control tests mode application;
+it does not prove a universal volume contract. Failure withholds batch
+liquidity and stops additional liquidity-only requests without erasing valid
+split-adjusted research. Its `none` assets cannot shadow normal price history,
+`LatestMarketData` or paper sources.
+
+This reuses the same entitled provider and canonical acquisition mutex.
+With `N` requested stocks, the bound is `2N+1` price requests plus at most two
+catalog requests; the longer NVDA control replaces its short `none` request.
+Normal quota reservation and spacing still apply. Completed output and valid
+closed batches recover before credentials or quota. A disabled product
+profile permits that recovery, not fresh v2 acquisition or issuance.
 
 ## Bounded admission
 
@@ -241,6 +287,39 @@ Only an exceptional direct service call to
 same-target reissue, after independently rebinding all production
 provider/config/benchmark/revision/deadline gates. No reissue inherits another
 version's on-time status.
+
+The explicitly selected v2 path instead binds its own reviewed configuration
+and an existing prospective v2 declaration, while retaining the same provider,
+benchmark, clean-revision, cutoff and next-session-open safeguards. Declare
+and inspect that version explicitly before its first acquisition:
+
+```bash
+uv run python manage.py forecast_scorecard --owner USER --product-version research-product-v2 --declare
+uv run python manage.py forecast_scorecard --owner USER --product-version research-product-v2
+```
+
+The command's default remains v1. No declaration is replaced, reset or
+backdated when selecting v2. These commands do not activate either paper
+policy or the separate study.
+
+### Optional paper-v2 capture
+
+Select `--policy-version current-method-paper-6m-v2` on the existing
+`paper_portfolio` command to inspect its separate terminal and path states.
+Omitting the option retains paper v1. The policy's source identity stays v1
+even if current research later adopts v2.
+
+The native-only `scheduled_refresh --capture-paper` option is off by default.
+Disabled invocations perform no paper imports or lookups; an opted-in but
+unactivated invocation performs at most one exact activation lookup, without
+capture jobs, locks, provider work or files. Existing committed capture
+recovers before parent credentials and quota; a fresh capture uses retained,
+verified sources after market work and acquires no additional quote.
+
+Capture identity binds owner, policy, activation, session and originating job.
+It does not rewrite old parent stages or enable the installed scheduler.
+Never infer unattended capture coverage or activation from the presence of
+the option. See the [forward and paper command procedure](https://github.com/vasilyevstan/stanstock/blob/main/docs/operations.md#forward-scorecard-and-paper-research).
 
 ## Recovery and status
 
