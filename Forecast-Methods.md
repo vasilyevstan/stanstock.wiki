@@ -281,7 +281,7 @@ registration availability remain separate. Immutable observed predictions
 accumulate separate forward evidence, with each issuance proving its own
 deadline.
 
-### What the retained-data checkpoint actually showed
+### October 2026 retained-data checkpoint
 
 An unchanged, read-only diagnostic used the retained 105-listing source.
 Its final-holdout support was only **three six-month target cohorts and one
@@ -297,6 +297,21 @@ their cohort placement. Direction-correct negatives and successful AVOIDs
 have different definitions. No tuning, method promotion, activation or report
 registration followed; the private diagnostic was not silently published to
 the performance page.
+
+### November 2026 whole-history checkpoint
+
+A separate exploratory `research_reconstruction` examined the retained
+history through 2026-11-02. It used a survivorship-biased, 2026-selected
+universe and current-vintage split-adjusted price returns excluding dividends.
+The 42 six-month anchors provide seven outcome-disjoint windows per offset;
+their independence is not established.
+
+Neither primary six-month drift comparison established superiority.
+Momentum evidence was inconclusive, and observed interval inclusion did not
+establish calibration. Three-year support was one outcome-disjoint window;
+five-year support was absent. No method, gate, study activation or live
+forecast changed. See the [November checkpoint and candidate next steps](https://github.com/vasilyevstan/stanstock/blob/main/docs/price-research.md#november-2026-whole-history-walk-forward-checkpoint)
+for the contrasts, conditional power estimates and limitations.
 
 ## Forward checkpoint and paper policy
 
